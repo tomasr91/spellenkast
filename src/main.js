@@ -305,13 +305,11 @@ document.addEventListener('error', (e) => {
   }
 }, true);
 
-let lastGame = null;
 const open = (i) => {
   const g = games[i];
   if (!g || editing) return;
   if (g.isNew) { delete g.isNew; delete g.addedBy; save(); render(); }
-  if (isDemo) { lastGame = { g, t: Date.now() - 5000 }; offerScore(); return; }
-  lastGame = { g, t: Date.now() };
+  if (isDemo) return;
   hideToast();
   play(g.url);
 };
@@ -708,19 +706,9 @@ const showInfo = (text) => {
   toastTimer = setTimeout(hideToast, 6000);
 };
 
-// Na een spel: vraag of je je score wilt toevoegen.
+// Melding onderin (record, dagwinst)
 let toastTimer = null;
 function hideToast() { toast.hidden = true; toast.classList.remove('info'); $('toastGo').hidden = false; clearTimeout(toastTimer); }
-const offerScore = () => {
-  if (!lastGame || Date.now() - lastGame.t < 4000) return;
-  const g = lastGame.g; lastGame = null;
-  $('toastGo').hidden = false; toast.classList.remove('info');
-  $('toastText').textContent = `${g.name} gespeeld?`;
-  toast.hidden = false;
-  $('toastGo').onclick = () => { hideToast(); openScore(g); };
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(hideToast, 15000);
-};
 $('toastX').addEventListener('click', hideToast);
 
 // Gedeeld via het Android-deelmenu (Delen → Quickplay): meteen het venster Score toevoegen openen.
@@ -731,7 +719,7 @@ if (Capacitor.isNativePlatform()) {
     if (!text || !text.trim()) return;
     if (text === lastShared && Date.now() - lastAt < 5000) return; // niet dubbel
     lastShared = text; lastAt = Date.now();
-    hideToast(); lastGame = null;
+    hideToast();
     if (setupDlg.open) setupDlg.close();
     openScore(null, text);
   };
@@ -740,9 +728,7 @@ if (Capacitor.isNativePlatform()) {
     ShareReceiver.getShared().then((r) => onShared(r && r.text)).catch(() => {});
   } catch (e) {}
 }
-try { InAppBrowser.addListener('browserClosed', () => setTimeout(offerScore, 300)); } catch (e) {}
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { shownDay = dayStr(); setTimeout(offerScore, 300); refreshHome(); showUpdate(); } });
-window.addEventListener('focus', () => setTimeout(offerScore, 300));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { shownDay = dayStr(); refreshHome(); showUpdate(); } });
 
 render();
 // ---------------- Grafiek bij ingedrukt houden ----------------
