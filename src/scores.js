@@ -156,7 +156,8 @@ export async function loadForm(group, since) {
 // Losse scores vanaf een datum, voor de verlooplijntjes (maximaal de laatste 1000).
 export async function loadHistory(group, since) {
   if (IS_DEMO) return demoRows.filter((r) => r.group_code === group && r.score !== null && (!since || r.day >= since)).map(({ game, player, day, score }) => ({ game, player, day, score }));
-  const q = `group_code=eq.${encodeURIComponent(group)}&score=not.is.null${since ? `&day=gte.${since}` : ''}&select=game,player,day,score&order=day.desc&limit=1000`;
+  // handmatig toegevoegde scores (manual) tellen niet mee in de grafieken
+  const q = `group_code=eq.${encodeURIComponent(group)}&score=not.is.null&manual=is.false${since ? `&day=gte.${since}` : ''}&select=game,player,day,score&order=day.desc&limit=1000`;
   const res = await fetch(`${SUPABASE_URL}/rest/v1/scores?${q}`, { headers: headers() });
   if (!res.ok) throw new Error(`Verloop ophalen mislukt (${res.status})`);
   return res.json();
