@@ -124,7 +124,6 @@ const dayRank = (player) => {
   const r = (home.dayTop || []).find((x) => x.player === player && x.day === dayStr());
   return r ? Number(r.rank) : null;
 };
-const rankTag = (n) => (n ? `<span class="rtag" title="Top 5-notering">#${n}</span>` : '');
 
 const cardStats = (g) => {
   const p = getProfile();
@@ -138,7 +137,7 @@ const cardStats = (g) => {
   }
   const top = all.sort((a, b) => Number(b.score) - Number(a.score)).slice(0, 2);
   const best = top.length > 1 ? Number(top[0].score) : null;
-  return '<span class="stats">' + top.map((r) => `<span class="ts${Number(r.score) === best ? ' win' : ''}${topRank(r.player, k) ? ' top' : ''}"><b>${esc(r.player)}</b><i>${nf(r.score)}</i>${rankTag(topRank(r.player, k))}</span>`).join('') + '</span>';
+  return '<span class="stats">' + top.map((r) => `<span class="ts${Number(r.score) === best ? ' win' : ''}${topRank(r.player, k) ? ' top' : ''}"><b>${esc(r.player)}</b><i>${nf(r.score)}</i></span>`).join('') + '</span>';
 };
 
 // Dagscore: per spel score / max × 100 (max 100 per spel), opgeteld over alle spellen met een max.
@@ -184,7 +183,7 @@ const renderDayBar = () => {
         const mine = x.name === p.name;
         if (!open && !mine) return `<div class="dpl"><b>${esc(x.name)}</b><i>${HIDDEN}</i></div>`;
         const lead = open && x.score === top;
-        return `<div class="dpl${lead ? ' win' : ''}"><b>${esc(x.name)}${lead && done && !tie ? ' ' + TROPHY : ''}${lead && !done ? ' <span class="st">★</span>' : ''}</b><i data-to="${x.score}" data-key="${esc(shownDay + '|' + x.name)}">${shownScore[shownDay + '|' + x.name] ?? x.score}</i>${rankTag(dayRank(x.name))}</div>`;
+        return `<div class="dpl${lead ? ' win' : ''}"><b>${esc(x.name)}${lead && done && !tie ? ' ' + TROPHY : ''}${lead && !done ? ' <span class="st">★</span>' : ''}</b><i class="${dayRank(x.name) ? 'top' : ''}" data-to="${x.score}" data-key="${esc(shownDay + '|' + x.name)}">${shownScore[shownDay + '|' + x.name] ?? x.score}</i></div>`;
       }).join('') + '</div>'
     : `<span class="dn">${isToday() ? 'Nog niemand gespeeld vandaag' : 'Die dag speelde niemand'}</span>`);
   countUp();
