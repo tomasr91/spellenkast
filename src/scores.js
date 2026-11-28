@@ -257,3 +257,24 @@ export function parseScore(text) {
   const all = [...t.matchAll(/\d[\d.,]*/g)].map((x) => num(x[0])).filter((n) => Number.isFinite(n) && !(n >= 1900 && n <= 2100));
   return all.length ? Math.max(...all) : null;
 }
+
+// Alles van je groep ophalen voor een back-up (in pagina's van 1000).
+export async function loadBackup(group) {
+  if (IS_DEMO) return { scores: demoRows.filter((r) => r.group_code === group), group_games: demoGroupGames, game_max: Object.entries(DEMO_MAX).map(([game, max_score]) => ({ game, max_score })) };
+  const all = async (path) => {
+    const rows = [];
+    for (let from = 0; ; from += 1000) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: headers({ Range: `${from}-${from + 999}`, 'Range-Unit': 'items' }) });
+      if (!res.ok) throw new Error(`Back-up ophalen mislukt (${res.status})`);
+      const page = await res.json(); rows.push(...page);
+      if (page.length < 1000) return rows;
+    }
+  };
+  const g = encodeURIComponent(group);
+  const [scores, group_games, game_max] = await Promise.all([
+    all(`scores?select=*&group_code=eq.${g}&order=day,game,player`),
+    all(`group_games?select=*&group_code=eq.${g}&order=game_key`),
+    all('game_max?select=*&order=game')
+  ]);
+  return { scores, group_games, game_max };
+}

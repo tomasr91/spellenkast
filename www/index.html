@@ -222,6 +222,7 @@ dialog.chart{width:min(440px,94vw);padding:16px 16px 14px}
 .updbar small{opacity:.75;font-size:13px}
 .updbar .btn.on{background:var(--gold);border-color:var(--gold);color:#2b1245}
 .updbar .x{width:36px;height:36px;border:0;background:transparent;color:#fff;font-size:20px;cursor:pointer}
+.sect{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:18px 0 8px}
 .ver{font-size:12px;color:var(--mute);text-align:center;margin:10px 0 0}
 
 /* Statusbalk, verversen, vegen, nieuw-label, viering */
@@ -351,12 +352,17 @@ input:focus{outline:none;border-color:var(--gold)}
 
 <dialog id="remDlg">
   <form id="remForm" novalidate>
-    <h2>Herinneringen</h2>
+    <h2>Instellingen</h2>
+    <h3 class="sect">Herinneringen</h3>
     <label class="switch"><input type="checkbox" id="remOn"><span></span>Dagelijks een melding sturen</label>
     <div id="remTimes" class="times"></div>
     <button class="btn" type="button" id="remAdd">+ Tijd toevoegen</button>
     <p class="sub small" id="remInfo"></p>
     <p class="err" id="remErr"></p>
+    <h3 class="sect">Back-up</h3>
+    <p class="sub small">Alle scores van je groep als bestand. Elke week wordt er ook automatisch een back-up gemaakt.</p>
+    <button class="btn" type="button" id="backupGo">Back-up maken</button>
+    <p class="sub small" id="backupInfo"></p>
     <p class="ver" id="appVersion"></p>
     <div class="btns">
       <button class="btn" type="button" id="remCancel">Annuleren</button>

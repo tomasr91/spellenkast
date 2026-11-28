@@ -28,6 +28,7 @@ import { getReminders, setReminders, ensurePermission, reschedule } from './remi
 import { esc, nf } from './util.js';
 import { bigChart } from './chart.js';
 import { confetti, reduceMotion } from './fx.js';
+import { makeBackup } from './backup.js';
 import { checkForUpdate, openDownload, versionLabel } from './update.js';
 import { getProfile, setProfile, newGroupCode, dayStr, saveScore, loadScores, deleteScore, loadTop, loadDayTop, loadForm, loadHistory, loadGroupGames, loadGameMax, addGroupGame, removeGroupGame, parseScore, detectGame, isDemo } from './scores.js';
 
@@ -873,7 +874,16 @@ $('bell').addEventListener('click', async () => {
   remErr.textContent = '';
   remInfo.textContent = r.on ? nextText(await reschedule({ remainingToday: remaining(), totalGames: games.length })) : '';
   syncRemUi();
+  $('backupInfo').textContent = '';
   remDlg.showModal();
+});
+$('backupGo').addEventListener('click', async () => {
+  const p = getProfile(), info = $('backupInfo'), btn = $('backupGo');
+  if (!p) { info.textContent = 'Stel eerst je naam en groepscode in bij Leaderboards.'; return; }
+  btn.disabled = true; info.textContent = '';
+  try { const n = await makeBackup(p); info.textContent = `Klaar: ${n} scores.`; }
+  catch (e) { info.textContent = 'Back-up mislukt. Heb je internet?'; }
+  btn.disabled = false;
 });
 remOn.addEventListener('change', syncRemUi);
 $('remAdd').addEventListener('click', () => {
