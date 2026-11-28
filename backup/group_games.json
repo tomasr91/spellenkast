@@ -1,0 +1,26 @@
+[
+ {
+  "id": 8,
+  "group_code": "DG5QEW",
+  "game_key": "geogridgame.com",
+  "name": "GeoGrid",
+  "url": "https://www.geogridgame.com/",
+  "max_score": null,
+  "added_by": "Tomas",
+  "created_at": "2026-11-27T13:09:45.089643+00:00",
+  "removed_at": "2026-11-27T13:17:34.086+00:00",
+  "removed_by": "Tomas"
+ },
+ {
+  "id": 4,
+  "group_code": "DG5QEW",
+  "game_key": "loftle.io",
+  "name": "Loftle",
+  "url": "https://loftle.io/",
+  "max_score": 500,
+  "added_by": "Erik",
+  "created_at": "2026-11-27T11:46:10.442138+00:00",
+  "removed_at": "2026-11-27T11:48:39.316+00:00",
+  "removed_by": "Erik"
+ }
+]
