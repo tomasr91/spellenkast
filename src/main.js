@@ -25,7 +25,11 @@ const play = async (url) => {
 
 import { metaFor, faviconFor, hostOf } from './catalog.js';
 import { getReminders, setReminders, ensurePermission, reschedule } from './reminders.js';
-import { getProfile, setProfile, newGroupCode, dayStr, saveScore, loadScores, loadTop, loadDayTop, loadForm, loadHistory, loadGroupGames, addGroupGame, removeGroupGame, parseScore, detectGame, isDemo } from './scores.js';
+import { esc, nf } from './util.js';
+import { bigChart } from './chart.js';
+import { confetti, reduceMotion } from './fx.js';
+import { checkForUpdate, openDownload, versionLabel } from './update.js';
+import { getProfile, setProfile, newGroupCode, dayStr, saveScore, loadScores, deleteScore, loadTop, loadDayTop, loadForm, loadHistory, loadGroupGames, loadGameMax, addGroupGame, removeGroupGame, parseScore, detectGame, isDemo } from './scores.js';
 
 const KEY = 'spellenkast-v1';
 const DEFAULT = [
@@ -64,7 +68,6 @@ const dlg = $('dlg'), form = $('form'), fname = $('fname'), furl = $('furl'), fm
 
 let editing = false;
 
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const hash = (s) => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
 const GRIP = '<svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><circle cx="6" cy="4" r="1.6"/><circle cx="12" cy="4" r="1.6"/><circle cx="6" cy="9" r="1.6"/><circle cx="12" cy="9" r="1.6"/><circle cx="6" cy="14" r="1.6"/><circle cx="12" cy="14" r="1.6"/></svg>';
 
@@ -78,17 +81,33 @@ const card = (g, i) => {
   return `<div class="card" role="button" tabindex="0" data-idx="${i}" aria-label="Speel ${esc(g.name)}">`
     + `<button class="del" type="button" data-del="${i}" aria-label="Verwijder ${esc(g.name)}">×</button>`
     + `<div class="art" style="--pbg:${bg}">${img}</div>`
-    + `<div class="info"><span class="name">${g.isNew ? '<span class="newtag">Nieuw</span>' : ''}${esc(g.name)}${g.isNew && g.addedBy ? `<span class="newby">van ${esc(g.addedBy)}</span>` : ''}</span>${cardStats(g)}</div>`
+    + `<div class="info"><span class="name">${g.isNew ? '<span class="newtag">Nieuw</span>' : ''}${esc(g.name)}${g.isNew && g.addedBy ? `<span class="newby">van ${esc(g.addedBy)}</span>` : ''}</span>${cardStats(g)}${myScoreBtn(g, i)}</div>`
     + `<span class="grip" data-grip aria-label="Versleep ${esc(g.name)}">${GRIP}</span></div>`;
 };
+// In Bewerken: knop om je eigen score van vandaag aan te passen
+const myToday = (g) => { const p = getProfile(); return p ? todayRows().find((r) => r.player === p.name && r.game === gameKey(g)) : null; };
+const myScoreBtn = (g, i) => { const r = myToday(g); return r ? `<button type="button" class="myscore" data-edit="${i}" aria-label="Jouw score aanpassen">✎ ${nf(r.score)}</button>` : ''; };
 
 // Max score van een spel: uit de catalogus, of zelf opgegeven bij toevoegen.
-const maxFor = (g) => { const m = metaFor(g); return (m && m.max) || Number(g.max) || 0; };
+// Max per vast spel komt uit de database (game_max) en wordt bewaard voor offline gebruik;
+// eigen spellen hebben hun max zelf (opgegeven bij toevoegen, gedeeld via group_games).
+let gameMax = {};
+try { gameMax = JSON.parse(localStorage.getItem('quickplay-game-max')) || {}; } catch (e) {}
+const refreshGameMax = async () => {
+  try {
+    const rows = await loadGameMax();
+    const next = {}; rows.forEach((r) => { next[r.game] = Number(r.max_score); });
+    const changed = JSON.stringify(next) !== JSON.stringify(gameMax);
+    gameMax = next;
+    try { localStorage.setItem('quickplay-game-max', JSON.stringify(gameMax)); } catch (e) {}
+    if (changed && !drag) render();
+  } catch (e) { /* offline: bewaarde waarden gebruiken */ }
+};
+const maxFor = (g) => gameMax[gameKey(g)] || Number(g.max) || 0;
 
 // ---- Scores van vandaag op de Spellen-tab ----
-let home = { day: null, rows: [], records: [] };
+let home = { day: null, rows: [] };
 try { const c = JSON.parse(localStorage.getItem('quickplay-home')); if (c && c.rows) home = c; } catch (e) {}
-const nf = (n) => Number(n).toLocaleString('nl-NL');
 const todayRows = () => (home.day === dayStr() ? home.rows : []);
 // Getoonde dag op Spellen (vandaag of een eerdere dag via de pijltjes in het dagscore-blok)
 let shownDay = dayStr();
@@ -227,7 +246,7 @@ const syncGroupGames = async () => {
         if (r.max_score) g.max = Number(r.max_score);
         if (r.added_by && r.added_by !== p.name) { g.isNew = true; g.addedBy = r.added_by; }
         games.push(g); changed = true;
-      } else if (!mine.max && r.max_score && !metaFor(mine)) { mine.max = Number(r.max_score); changed = true; }
+      } else if (!mine.max && r.max_score && !gameMax[r.game_key]) { mine.max = Number(r.max_score); changed = true; }
     });
     if (changed) { save(); if (!drag) render(); }
   } catch (e) { /* offline: volgende keer */ }
@@ -259,7 +278,7 @@ const refreshHome = async () => {
     const [rows, top, dayTop] = await Promise.all([
       loadScores(p.group, day), loadTop(p.group).catch(() => home.top || []), loadDayTop(p.group).catch(() => home.dayTop || [])
     ]);
-    home = { day, rows, records: [], top, dayTop };
+    home = { day, rows, top, dayTop };
     try { localStorage.setItem('quickplay-home', JSON.stringify(home)); } catch (e) {}
     if (!drag) render();
     planReminders();
@@ -347,6 +366,8 @@ grid.addEventListener('pointercancel', endDrag);
 
 grid.addEventListener('click', (e) => {
   if (e.target.closest('[data-grip]')) return;
+  const ed = e.target.closest('[data-edit]');
+  if (ed) { e.stopPropagation(); const g = games[+ed.dataset.edit]; openScoreEdit(g, myToday(g)); return; }
   if (!e.target.closest('[data-del]')) grid.querySelectorAll('.del.sure').forEach((x) => { x.classList.remove('sure'); x.textContent = '×'; });
   const d = e.target.closest('[data-del]');
   if (d) {
@@ -407,7 +428,6 @@ const board = $('board'), boardList = $('boardList');
 const setupDlg = $('setup'), setupForm = $('setupForm'), pname = $('pname'), pgroup = $('pgroup'), setupErr = $('setupErr');
 const scoreDlg = $('scoreDlg'), scoreForm = $('scoreForm'), sgame = $('sgame'), stext = $('stext'), sval = $('sval'), scoreErr = $('scoreErr');
 const toast = $('toast');
-let viewDay = dayStr();
 let afterSetup = null;
 
 const fmt = (n) => (n === null || n === undefined || n === '') ? '–' : Number(n).toLocaleString('nl-NL');
@@ -429,7 +449,7 @@ setupForm.addEventListener('submit', (e) => {
   if (group.length < 4) { setupErr.textContent = 'Kies een groepscode van minstens 4 tekens, of tik op Nieuwe code.'; return; }
   setProfile({ name, group });
   setupDlg.close();
-  home = { day: null, rows: [], records: [] };
+  home = { day: null, rows: [] };
   refreshHome();
   const f = afterSetup; afterSetup = null;
   if (f) f(); else if (!board.hidden) showBoard();
@@ -561,12 +581,26 @@ document.querySelector('.tabs').addEventListener('click', (e) => {
   const b = e.target.closest('[data-tab]');
   if (!b) return;
   // Leaderboards opent altijd op Records (de top 5); de gekozen periode van Onderling blijft wel bewaard.
-  if (b.dataset.tab === 'scores') { viewDay = dayStr(); lbView = 'records'; boardList.innerHTML = ''; showBoard(); } else showGames();
+  if (b.dataset.tab === 'scores') { lbView = 'records'; boardList.innerHTML = ''; showBoard(); } else showGames();
 });
 $('who').addEventListener('click', () => openSetup());
 
+let scoreEdit = null; // { game, day } als je een bestaande score aanpast
+const resetDel = () => { const d = $('scoreDel'); d.classList.remove('sure'); d.textContent = 'Verwijderen'; };
+const openScoreEdit = (g, row) => {
+  if (!g || !row) return;
+  scoreEdit = { g, day: row.day };
+  sgame.innerHTML = games.map((x, i) => `<option value="${i}">${esc(x.name)}</option>`).join('');
+  sgame.value = String(games.indexOf(g)); sgame.disabled = true;
+  stext.value = row.result || ''; sval.value = String(Number(row.score)); scoreErr.textContent = '';
+  $('scoreTitle').textContent = 'Score aanpassen';
+  $('paste').hidden = true; $('scoreDel').hidden = false; resetDel();
+  scoreDlg.showModal();
+};
 const openScore = (g, shared) => {
   const go = () => {
+    scoreEdit = null; sgame.disabled = false;
+    $('scoreTitle').textContent = 'Score toevoegen'; $('paste').hidden = false; $('scoreDel').hidden = true;
     sgame.innerHTML = games.map((x, i) => `<option value="${i}">${esc(x.name)}</option>`).join('');
     if (g) sgame.value = String(games.indexOf(g));
     stext.value = ''; sval.value = ''; scoreErr.textContent = '';
@@ -576,7 +610,7 @@ const openScore = (g, shared) => {
   if (!getProfile()) openSetup(go); else go();
 };
 const fillFromText = () => {
-  const k = detectGame(stext.value);
+  const k = scoreEdit ? null : detectGame(stext.value);
   if (k) { const i = games.findIndex((g) => gameKey(g) === k); if (i >= 0) sgame.value = String(i); }
   const n = parseScore(stext.value);
   if (n !== null && n !== undefined) sval.value = String(n);
@@ -593,6 +627,18 @@ const tryPaste = async (quiet) => {
 $('paste').addEventListener('click', () => tryPaste(false));
 stext.addEventListener('input', fillFromText);
 $('scoreCancel').addEventListener('click', () => scoreDlg.close());
+$('scoreDel').addEventListener('click', async () => {
+  const d = $('scoreDel');
+  if (!d.classList.contains('sure')) { d.classList.add('sure'); d.textContent = 'Zeker weten?'; return; }
+  const p = getProfile(); if (!p || !scoreEdit) return;
+  d.disabled = true;
+  try {
+    await deleteScore({ group: p.group, player: p.name, game: gameKey(scoreEdit.g), day: scoreEdit.day });
+    scoreDlg.close();
+    await refreshHome();
+  } catch (x) { scoreErr.textContent = 'Verwijderen lukte niet. ' + x.message; }
+  finally { d.disabled = false; resetDel(); }
+});
 scoreForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const p = getProfile(), g = games[+sgame.value];
@@ -603,10 +649,11 @@ scoreForm.addEventListener('submit', async (e) => {
   if (score === null && !stext.value.trim()) { scoreErr.textContent = 'Plak je uitslag of vul een score in.'; return; }
   const btn = $('scoreSave'); btn.disabled = true; btn.textContent = 'Opslaan…';
   try {
-    await saveScore({ group: p.group, player: p.name, game: gameKey(g), day: dayStr(), score, result: stext.value.trim().slice(0, 2000) || null });
+    const editing0 = scoreEdit;
+    await saveScore({ group: p.group, player: p.name, game: gameKey(g), day: editing0 ? editing0.day : dayStr(), score, result: stext.value.trim().slice(0, 2000) || null });
     scoreDlg.close();
-    viewDay = dayStr();
     await refreshHome();
+    if (editing0) return; // aangepast vanuit Bewerken: blijf op Spellen
     showBoard();
     announceRecord(g);
   } catch (x) {
@@ -615,26 +662,6 @@ scoreForm.addEventListener('submit', async (e) => {
 });
 
 // ---- Viering ----
-const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const confetti = () => {
-  if (reduceMotion()) return;
-  const c = $('confetti'), ctx = c.getContext('2d');
-  const W = c.width = innerWidth * devicePixelRatio, H = c.height = innerHeight * devicePixelRatio;
-  const cols = ['#3b1760', '#e6a92a', '#8ed3b8', '#ff8fa3', '#ffd23d'];
-  const parts = Array.from({ length: 140 }, () => ({
-    x: W / 2 + (Math.random() - .5) * W * .3, y: H * .35, vx: (Math.random() - .5) * 14 * devicePixelRatio,
-    vy: (-Math.random() * 16 - 6) * devicePixelRatio, s: (5 + Math.random() * 6) * devicePixelRatio, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[Math.floor(Math.random() * cols.length)]
-  }));
-  const t0 = performance.now();
-  const step = (t) => {
-    const el = t - t0;
-    ctx.clearRect(0, 0, W, H);
-    parts.forEach((q) => { q.vy += .45 * devicePixelRatio; q.vx *= .99; q.x += q.vx; q.y += q.vy; q.r += q.vr;
-      ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.r); ctx.globalAlpha = Math.max(0, 1 - el / 1800); ctx.fillStyle = q.c; ctx.fillRect(-q.s / 2, -q.s / 4, q.s, q.s / 2); ctx.restore(); });
-    if (el < 1800) requestAnimationFrame(step); else ctx.clearRect(0, 0, W, H);
-  };
-  requestAnimationFrame(step);
-};
 // dagscore telt even op naar het nieuwe getal
 const shownScore = {};
 const countUp = () => {
@@ -714,57 +741,12 @@ if (Capacitor.isNativePlatform()) {
   } catch (e) {}
 }
 try { InAppBrowser.addListener('browserClosed', () => setTimeout(offerScore, 300)); } catch (e) {}
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { shownDay = dayStr(); setTimeout(offerScore, 300); refreshHome(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { shownDay = dayStr(); setTimeout(offerScore, 300); refreshHome(); showUpdate(); } });
 window.addEventListener('focus', () => setTimeout(offerScore, 300));
 
 render();
 // ---------------- Grafiek bij ingedrukt houden ----------------
 const chartDlg = $('chartDlg');
-// Voortschrijdend gemiddelde per speler over 'win' kalenderdagen (alleen dagen waarop gespeeld is).
-const movingAvg = (pts, win) => {
-  const sorted = pts.slice().sort((a, b) => a.d.localeCompare(b.d));
-  return sorted.map((x) => {
-    const end = new Date(x.d + 'T12:00:00'), start = new Date(end); start.setDate(start.getDate() - (win - 1));
-    const s0 = dayStr(start);
-    const inWin = sorted.filter((y) => y.d >= s0 && y.d <= x.d);
-    return { d: x.d, v: inWin.reduce((a, b) => a + b.v, 0) / inWin.length };
-  });
-};
-const maWindow = (from, to) => {
-  if (lbDays === 7) return 3;
-  if (lbDays === 30) return 7;
-  const span = Math.round((new Date(to + 'T12:00:00') - new Date(from + 'T12:00:00')) / 86400000) + 1;
-  return Math.max(7, Math.min(30, Math.round(span / 8)));
-};
-const bigChart = (series, me, from, to) => {
-  const players = Object.keys(series);
-  const vals = players.flatMap((n) => series[n].map((x) => x.v));
-  if (!vals.length) return '<p class="none">Nog geen scores in deze periode.</p>';
-  let lo = Math.min(...vals), hi = Math.max(...vals);
-  if (hi - lo < 1) { lo -= 1; hi += 1; }
-  const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
-  const W = 320, H = 170, L = 40, R = 8, T = 10, B = 22;
-  const d0 = new Date(from + 'T12:00:00'), span = Math.max(1, Math.round((new Date(to + 'T12:00:00') - d0) / 86400000));
-  const X = (d) => L + ((new Date(d + 'T12:00:00') - d0) / 86400000 / span) * (W - L - R);
-  const Y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
-  const ticks = [lo + pad, (lo + hi) / 2, hi - pad].map((v) => `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="g"/><text x="${L - 6}" y="${(Y(v) + 4).toFixed(1)}" class="yl">${nf(Math.round(v))}</text>`).join('');
-  const xl = [from, to].map((d, i) => `<text x="${i ? W - R : L}" y="${H - 4}" class="xl" text-anchor="${i ? 'end' : 'start'}">${esc(new Date(d + 'T12:00:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }))}</text>`).join('');
-  // losse scores als lichte stipjes, lijn = voortschrijdend gemiddelde
-  const win = maWindow(from, to);
-  const lines = players.sort((a, b) => (a === me ? 1 : 0) - (b === me ? 1 : 0)).map((n) => {
-    const pts = series[n].slice().sort((a, b) => a.d.localeCompare(b.d));
-    const ma = movingAvg(pts, win);
-    const cls = n === me ? 'me' : 'ot';
-    return pts.map((x) => `<circle class="${cls} raw" cx="${X(x.d).toFixed(1)}" cy="${Y(x.v).toFixed(1)}" r="2.4"/>`).join('')
-      + (ma.length > 1 ? `<polyline class="${cls}" points="${ma.map((x) => X(x.d).toFixed(1) + ',' + Y(x.v).toFixed(1)).join(' ')}"/>` : '')
-      + (ma.length ? `<circle class="${cls}" cx="${X(ma[ma.length - 1].d).toFixed(1)}" cy="${Y(ma[ma.length - 1].v).toFixed(1)}" r="3.5"/>` : '');
-  }).join('');
-  const legend = players.sort((a, b) => (a === me ? -1 : 0) - (b === me ? -1 : 0)).map((n) => {
-    const v = series[n].map((x) => x.v); const avg = Math.round(v.reduce((a, b) => a + b, 0) / v.length);
-    return `<span class="${n === me ? 'me' : 'ot'}"><i></i>${esc(n)} <small>gem. ${nf(avg)} · beste ${nf(Math.round(Math.max(...v)))}</small></span>`;
-  }).join('');
-  return `<svg class="bigchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Verloop van de scores">${ticks}${xl}${lines}</svg><div class="legend">${legend}</div>`;
-};
 const openChart = async (g) => {
   const p = getProfile();
   if (!p) return;
@@ -799,7 +781,7 @@ const openChart = async (g) => {
       const [n, d] = k.split('|'); (series[n] = series[n] || []).push({ d, v: Math.round(v) });
     });
   }
-  $('chartBody').innerHTML = bigChart(series, p.name, from, to);
+  $('chartBody').innerHTML = bigChart(series, p.name, from, to, lbDays);
 };
 $('chartClose').addEventListener('click', () => chartDlg.close());
 chartDlg.addEventListener('click', (e) => { if (e.target === chartDlg) chartDlg.close(); });
@@ -866,7 +848,7 @@ document.addEventListener('touchend', async () => {
   if (t.mode === 'swipe' && Math.abs(t.dx || 0) > 60) {
     if (t.inBar && board.hidden) { goDay(t.dx > 0 ? -1 : 1); return; } // dagscore-blok: vorige/volgende dag
     if (editing) return;
-    if (t.dx < 0 && board.hidden) { viewDay = dayStr(); lbView = 'records'; boardList.innerHTML = ''; showBoard(); }
+    if (t.dx < 0 && board.hidden) { lbView = 'records'; boardList.innerHTML = ''; showBoard(); }
     else if (t.dx > 0 && !board.hidden) showGames();
   }
 }, { passive: true });
@@ -933,7 +915,21 @@ $('remForm').addEventListener('submit', async (e) => {
   remDlg.close();
 });
 
+// ---------------- Updatemelding ----------------
+const showUpdate = async () => {
+  const latest = await checkForUpdate();
+  const bar = $('updbar');
+  if (!latest) { bar.hidden = true; return; }
+  bar.hidden = false;
+  bar.innerHTML = `<span><b>Nieuwe versie</b> <small>build ${latest}</small></span><button type="button" class="btn on sm" id="updGo">Downloaden</button><button type="button" class="x" id="updX" aria-label="Later">×</button>`;
+  $('updGo').onclick = () => openDownload();
+  $('updX').onclick = () => { bar.hidden = true; };
+};
+$('appVersion').textContent = 'Quickplay ' + versionLabel();
+
 updateBell();
+refreshGameMax();
 refreshHome();
 updateLbDot();
+showUpdate();
 planReminders();

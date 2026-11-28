@@ -10,6 +10,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      APP_BUILD: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
 
@@ -49,5 +51,5 @@ jobs:
         run: |
           gh release delete laatste --yes --cleanup-tag || true
           gh release create laatste gamehub.apk \
-            --title "Quickplay (laatste versie)" \
-            --notes "Automatisch gebouwd uit commit ${GITHUB_SHA::7}. Open deze pagina op je telefoon en tik op gamehub.apk om te installeren."
+            --title "Quickplay build ${APP_BUILD}" \
+            --notes "Build ${APP_BUILD}, gebouwd uit commit ${GITHUB_SHA::7}. Open deze pagina op je telefoon en tik op gamehub.apk om te installeren."

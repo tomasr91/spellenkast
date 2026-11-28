@@ -117,6 +117,18 @@ export async function saveScore({ group, player, game, day, score, result }) {
   if (!res.ok) throw new Error(`Opslaan mislukt (${res.status}): ${(await res.text()).slice(0, 200)}`);
 }
 
+// Eigen score van een dag verwijderen.
+export async function deleteScore({ group, player, game, day }) {
+  if (IS_DEMO) {
+    const i = demoRows.findIndex((r) => r.group_code === group && r.player === player && r.game === game && r.day === day);
+    if (i >= 0) demoRows.splice(i, 1);
+    return;
+  }
+  const q = `group_code=eq.${encodeURIComponent(group)}&player=eq.${encodeURIComponent(player)}&game=eq.${encodeURIComponent(game)}&day=eq.${day}`;
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/scores?${q}`, { method: 'DELETE', headers: headers({ Prefer: 'return=minimal' }) });
+  if (!res.ok) throw new Error(`Verwijderen mislukt (${res.status})`);
+}
+
 export async function loadScores(group, day) {
   if (IS_DEMO) return demoRows.filter((r) => r.group_code === group && r.day === day).map((r) => ({ ...r }));
   const q = `group_code=eq.${encodeURIComponent(group)}&day=eq.${day}&select=player,game,score,result,created_at&order=score.desc.nullslast`;
@@ -160,6 +172,14 @@ export async function loadHistory(group, since) {
   const q = `group_code=eq.${encodeURIComponent(group)}&score=not.is.null&manual=is.false${since ? `&day=gte.${since}` : ''}&select=game,player,day,score&order=day.desc&limit=1000`;
   const res = await fetch(`${SUPABASE_URL}/rest/v1/scores?${q}`, { headers: headers() });
   if (!res.ok) throw new Error(`Verloop ophalen mislukt (${res.status})`);
+  return res.json();
+}
+
+// Max score per vast spel (tabel game_max): de enige plek waar die staat.
+export async function loadGameMax() {
+  if (IS_DEMO) return Object.entries(DEMO_MAX).map(([game, max_score]) => ({ game, max_score }));
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/game_max?select=game,max_score`, { headers: headers() });
+  if (!res.ok) throw new Error(`Max scores ophalen mislukt (${res.status})`);
   return res.json();
 }
 
