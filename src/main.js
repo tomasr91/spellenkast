@@ -842,7 +842,7 @@ document.addEventListener('touchend', async () => {
 }, { passive: true });
 
 // ---------------- Herinneringen ----------------
-const remDlg = $('remDlg'), remOn = $('remOn'), remTimes = $('remTimes'), remInfo = $('remInfo'), remErr = $('remErr');
+const remDlg = $('remDlg'), remOn = $('remOn'), remTimes = $('remTimes'), remErr = $('remErr');
 const remaining = () => {
   const p = getProfile();
   if (!p) return games.length;
@@ -857,60 +857,51 @@ const planReminders = async () => {
   updateBell();
   return plan;
 };
-const nextText = (plan) => {
-  if (!plan.length) return '';
-  const at = plan.map((n) => n.schedule.at).sort((a, b) => a - b)[0];
-  const today = dayStr(), tom = dayStr(new Date(Date.now() + 86400000)), d = dayStr(at);
-  const hm = at.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
-  const when = d === today ? 'vandaag' : d === tom ? 'morgen' : at.toLocaleDateString('nl-NL', { weekday: 'long' });
-  return `Volgende melding: ${when} om ${hm}.` + (remaining() === 0 && d !== today ? ' Je hebt vandaag alles gespeeld.' : '');
-};
 const timeRow = (t) => `<div class="trow"><input type="time" value="${esc(t)}" required><button type="button" data-rm aria-label="Tijd verwijderen">×</button></div>`;
 const readTimes = () => [...remTimes.querySelectorAll('input[type=time]')].map((i) => i.value).filter(Boolean);
-const syncRemUi = () => { remTimes.classList.toggle('off', !remOn.checked); $('remAdd').disabled = !remOn.checked; };
-$('bell').addEventListener('click', async () => {
+const syncRemUi = () => { $('remBox').hidden = !remOn.checked; };
+// Wijzigingen meteen bewaren
+const saveRem = async () => {
+  remErr.textContent = '';
+  if (remOn.checked && !(await ensurePermission())) {
+    remOn.checked = false; syncRemUi();
+    remErr.textContent = 'Quickplay mag nog geen meldingen sturen. Sta dat toe bij Instellingen → Apps → Quickplay → Meldingen.';
+  }
+  setReminders({ on: remOn.checked, times: readTimes() });
+  await planReminders();
+};
+$('bell').addEventListener('click', () => {
   const r = getReminders();
   remOn.checked = r.on;
   remTimes.innerHTML = (r.times.length ? r.times : ['19:30']).map(timeRow).join('');
   remErr.textContent = '';
-  remInfo.textContent = r.on ? nextText(await reschedule({ remainingToday: remaining(), totalGames: games.length })) : '';
+  const bi = $('backupInfo'); bi.textContent = '›'; bi.className = 'chev';
   syncRemUi();
-  $('backupInfo').textContent = '';
   remDlg.showModal();
 });
+$('setClose').addEventListener('click', () => remDlg.close());
+remDlg.addEventListener('click', (e) => { if (e.target === remDlg) remDlg.close(); });
 $('editGo').addEventListener('click', () => { remDlg.close(); setEditing(true); window.scrollTo(0, 0); });
 $('backupGo').addEventListener('click', async () => {
-  const p = getProfile(), info = $('backupInfo'), btn = $('backupGo');
-  if (!p) { info.textContent = 'Stel eerst je naam en groepscode in bij Leaderboards.'; return; }
-  btn.disabled = true; info.textContent = '';
-  try { const n = await makeBackup(p); info.textContent = `Klaar: ${n} scores.`; }
-  catch (e) { info.textContent = 'Back-up mislukt. Heb je internet?'; }
+  const p = getProfile(), bi = $('backupInfo'), btn = $('backupGo');
+  if (!p) { bi.textContent = 'Eerst groep kiezen'; bi.className = 'chev bad'; return; }
+  btn.disabled = true; bi.textContent = '…'; bi.className = 'chev';
+  try { const n = await makeBackup(p); bi.textContent = `✓ ${n} scores`; bi.className = 'chev ok'; }
+  catch (e) { bi.textContent = 'Mislukt'; bi.className = 'chev bad'; }
   btn.disabled = false;
 });
-remOn.addEventListener('change', syncRemUi);
+remOn.addEventListener('change', () => { syncRemUi(); saveRem(); });
+remTimes.addEventListener('change', saveRem);
 $('remAdd').addEventListener('click', () => {
   const last = readTimes().slice(-1)[0] || '19:30';
   const [h, m] = last.split(':').map(Number);
   const nt = `${String((h + 2) % 24).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
   remTimes.insertAdjacentHTML('beforeend', timeRow(nt));
+  saveRem();
 });
 remTimes.addEventListener('click', (e) => {
   const b = e.target.closest('[data-rm]');
-  if (b && remTimes.children.length > 1) b.closest('.trow').remove();
-});
-$('remCancel').addEventListener('click', () => remDlg.close());
-$('remForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const times = readTimes();
-  if (remOn.checked && !times.length) { remErr.textContent = 'Kies minstens één tijd.'; return; }
-  if (remOn.checked && !(await ensurePermission())) {
-    remErr.textContent = 'Quickplay mag nog geen meldingen sturen. Sta dat toe bij Instellingen → Apps → Quickplay → Meldingen.';
-    return;
-  }
-  setReminders({ on: remOn.checked, times });
-  const plan = await planReminders();
-  remInfo.textContent = nextText(plan);
-  remDlg.close();
+  if (b && remTimes.children.length > 1) { b.closest('.trow').remove(); saveRem(); }
 });
 
 // ---------------- Updatemelding ----------------
