@@ -390,12 +390,13 @@ grid.addEventListener('keydown', (e) => {
   if (c && e.target === c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(+c.dataset.idx); }
 });
 
-editBtn.addEventListener('click', () => {
-  editing = !editing;
-  editBtn.textContent = editing ? 'Klaar' : 'Bewerken';
-  editBtn.setAttribute('aria-pressed', editing);
+// Bewerken start vanuit Instellingen; 'Klaar' bovenin zet het weer uit.
+const setEditing = (on) => {
+  editing = on;
+  editBtn.hidden = !on; $('bell').hidden = on;
   render();
-});
+};
+editBtn.addEventListener('click', () => setEditing(false));
 $('cancel').addEventListener('click', () => dlg.close());
 form.addEventListener('submit', (e) => {
   e.preventDefault();
@@ -463,7 +464,7 @@ const setTab = (tab) => {
   grid.hidden = scores; board.hidden = !scores;
   renderDayBar();
   document.querySelector('.hbtns').hidden = scores; $('who').hidden = !scores;
-  if (scores && editing) { editing = false; editBtn.textContent = 'Bewerken'; editBtn.setAttribute('aria-pressed', false); render(); }
+  if (scores && editing) setEditing(false);
   window.scrollTo(0, 0);
 };
 
@@ -877,6 +878,7 @@ $('bell').addEventListener('click', async () => {
   $('backupInfo').textContent = '';
   remDlg.showModal();
 });
+$('editGo').addEventListener('click', () => { remDlg.close(); setEditing(true); window.scrollTo(0, 0); });
 $('backupGo').addEventListener('click', async () => {
   const p = getProfile(), info = $('backupInfo'), btn = $('backupGo');
   if (!p) { info.textContent = 'Stel eerst je naam en groepscode in bij Leaderboards.'; return; }
