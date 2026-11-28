@@ -770,13 +770,20 @@ const openChart = async (g) => {
     const k = gameKey(g);
     series = seriesFor(hist, (r) => r.game === k && !hideToday(r, k), (r) => Number(r.score));
   } else {
-    const tot = {};
+    // alleen complete dagen: de speler heeft die dag alle spellen met een max gespeeld
+    const scoredKeys = games.filter((x) => maxFor(x)).map(gameKey);
+    const tot = {}, cnt = {};
     hist.forEach((r) => {
       const gg = games.find((x) => gameKey(x) === r.game); const m = gg && maxFor(gg);
       if (!m || hideToday(r, null)) return;
-      const k = r.player + '|' + r.day; tot[k] = (tot[k] || 0) + Math.min(Number(r.score) / m, 1) * 100;
+      const k = r.player + '|' + r.day;
+      tot[k] = (tot[k] || 0) + Math.min(Number(r.score) / m, 1) * 100;
+      (cnt[k] = cnt[k] || new Set()).add(r.game);
     });
-    Object.entries(tot).forEach(([k, v]) => { const [n, d] = k.split('|'); (series[n] = series[n] || []).push({ d, v: Math.round(v) }); });
+    Object.entries(tot).forEach(([k, v]) => {
+      if (!scoredKeys.length || cnt[k].size < scoredKeys.length) return;
+      const [n, d] = k.split('|'); (series[n] = series[n] || []).push({ d, v: Math.round(v) });
+    });
   }
   $('chartBody').innerHTML = bigChart(series, p.name, from, to);
 };
