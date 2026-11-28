@@ -506,7 +506,7 @@ const showBoard = async () => {
   catch (x) { boardList.innerHTML = `<p class="msg" style="grid-column:1/-1">Kon de leaderboards niet ophalen. Controleer je internetverbinding.</p>`; return; }
   if (lbView !== 'records') return;
   const today = dayStr();
-  const row = (r, i, val, hide) => `<li class="${r.player === p.name ? 'me' : ''}" data-day="${esc(fmtDay(r.day))}"><span class="rk">${i + 1}</span><span class="pn">${esc(r.player)}</span><span class="sc">${hide ? HIDDEN : val}</span></li>`;
+  const row = (r, i, val, hide) => `<li class="${r.player === p.name ? 'me' : ''}${r.day === today ? ' today' : ''}" data-day="${esc(fmtDay(r.day))}"${r.day === today ? ' title="Vandaag gehaald"' : ''}><span class="rk">${i + 1}</span><span class="pn">${esc(r.player)}</span><span class="sc">${hide ? HIDDEN : val}</span></li>`;
   const spoil = (r, k) => !!k && r.day === today && r.player !== p.name && !iPlayed(k); // dagscore nooit verbergen
   // brede tegel bovenaan: hoogste dagscores ooit
   const dayTile = `<div class="lb wide"><h3><span class="gt">Dagscore</span><span class="gd"></span></h3>` + (dayTop.length
