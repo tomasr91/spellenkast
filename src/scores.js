@@ -205,8 +205,13 @@ const upsertGroupGame = async (row) => {
   });
   if (!res.ok) throw new Error(`Spel bijwerken in groep mislukt (${res.status})`);
 };
-export const addGroupGame = ({ group, key, name, url, max, by }) =>
-  upsertGroupGame({ group_code: group, game_key: key, name, url, max_score: max || null, added_by: by || null, removed_at: null, removed_by: null });
+// Opnieuw toevoegen zet het spel terug; max en toevoeger blijven staan als ze nu niet zijn opgegeven.
+export const addGroupGame = ({ group, key, name, url, max, by }) => {
+  const row = { group_code: group, game_key: key, name, url, removed_at: null, removed_by: null };
+  if (max) row.max_score = max;
+  if (by) row.added_by = by;
+  return upsertGroupGame(row);
+};
 export const removeGroupGame = ({ group, key, name, url, by }) =>
   upsertGroupGame({ group_code: group, game_key: key, name, url, removed_at: new Date().toISOString(), removed_by: by || null });
 

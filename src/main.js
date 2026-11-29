@@ -167,19 +167,37 @@ const TROPHY = '<svg class="cup" viewBox="0 0 24 24" aria-label="winnaar"><path 
 
 // Dagscore: per spel score / max × 100 (max 100 per spel), opgeteld over alle spellen met een max.
 // Klaar = iedereen die vandaag meedoet heeft alle spellen met een max gespeeld.
+// Spellen van de groep, ook verwijderde (voor de dagscore van eerdere dagen); bewaard voor offline.
+let groupRows = [];
+try { groupRows = JSON.parse(localStorage.getItem('quickplay-group-rows')) || []; } catch (e) {}
+const rowFor = (key) => groupRows.find((r) => r.game_key === key);
+const maxForKey = (key) => { const g = games.find((x) => gameKey(x) === key); return (g && maxFor(g)) || gameMax[key] || Number((rowFor(key) || {}).max_score) || 0; };
+// Welke spellen telden mee op een dag: vandaag de huidige lijst, eerder wat er toen in de lijst stond.
+const activeOn = (day) => {
+  if (day === dayStr()) return games.filter((g) => maxFor(g)).map(gameKey);
+  const local = (t) => (t ? dayStr(new Date(t)) : null);
+  const keys = new Set([...Object.keys(gameMax), ...groupRows.map((r) => r.game_key), ...games.map(gameKey)]);
+  return [...keys].filter((k) => {
+    if (!maxForKey(k)) return false;
+    const r = rowFor(k), gone = r && local(r.removed_at);
+    if (gone && gone <= day) return false;
+    if (DEFAULT.some((d) => gameKey(d) === k)) return true;
+    return !r || !r.created_at || local(r.created_at) <= day;
+  });
+};
 const dayScores = () => {
   const p = getProfile();
-  const scored = games.filter((g) => maxFor(g));
+  const active = activeOn(shownDay);
   const per = {}, played = {};
   shownRows().forEach((r) => {
-    const g = scored.find((x) => gameKey(x) === r.game);
-    if (!g || r.score === null || r.score === undefined) return;
-    per[r.player] = (per[r.player] || 0) + Math.min(Number(r.score) / maxFor(g), 1) * 100;
-    (played[r.player] = played[r.player] || new Set()).add(r.game);
+    const max = maxForKey(r.game);
+    if (!max || r.score === null || r.score === undefined) return;
+    per[r.player] = (per[r.player] || 0) + Math.min(Number(r.score) / max, 1) * 100;
+    if (active.includes(r.game)) (played[r.player] = played[r.player] || new Set()).add(r.game);
   });
   if (p && Object.keys(per).length && !(p.name in per)) per[p.name] = 0;
   const list = Object.entries(per).map(([name, v]) => ({ name, score: Math.round(v) })).sort((a, b) => b.score - a.score);
-  const done = list.length > 1 && scored.length > 0 && list.every((x) => (played[x.name] || new Set()).size >= scored.length);
+  const done = list.length > 1 && active.length > 0 && list.every((x) => (played[x.name] || new Set()).size >= active.length);
   return { list, done };
 };
 const dayLabel = () => {
@@ -232,6 +250,8 @@ const syncGroupGames = async () => {
   syncing = true;
   try {
     const remote = await loadGroupGames(p.group);
+    groupRows = remote;
+    try { localStorage.setItem('quickplay-group-rows', JSON.stringify(remote)); } catch (e) {}
     const byKey = new Map(remote.map((r) => [r.game_key, r]));
     let changed = false;
     // door iemand in de groep verwijderd: ook hier weg
@@ -756,19 +776,20 @@ const openChart = async (g) => {
     const k = gameKey(g);
     series = seriesFor(hist, (r) => r.game === k && !hideToday(r, k), (r) => Number(r.score));
   } else {
-    // alleen complete dagen: de speler heeft die dag alle spellen met een max gespeeld
-    const scoredKeys = games.filter((x) => maxFor(x)).map(gameKey);
-    const tot = {}, cnt = {};
+    // alleen complete dagen: de speler heeft alle spellen gespeeld die die dag in de lijst stonden
+    const tot = {}, cnt = {}, act = {};
     hist.forEach((r) => {
-      const gg = games.find((x) => gameKey(x) === r.game); const m = gg && maxFor(gg);
+      const m = maxForKey(r.game);
       if (!m || hideToday(r, null)) return;
       const k = r.player + '|' + r.day;
       tot[k] = (tot[k] || 0) + Math.min(Number(r.score) / m, 1) * 100;
       (cnt[k] = cnt[k] || new Set()).add(r.game);
     });
     Object.entries(tot).forEach(([k, v]) => {
-      if (!scoredKeys.length || cnt[k].size < scoredKeys.length) return;
-      const [n, d] = k.split('|'); (series[n] = series[n] || []).push({ d, v: Math.round(v) });
+      const [n, d] = k.split('|');
+      const active = act[d] || (act[d] = activeOn(d));
+      if (!active.length || !active.every((x) => cnt[k].has(x))) return;
+      (series[n] = series[n] || []).push({ d, v: Math.round(v) });
     });
   }
   $('chartBody').innerHTML = bigChart(series, p.name, from, to, lbDays);
