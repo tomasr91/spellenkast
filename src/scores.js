@@ -70,7 +70,7 @@ const demoForm = (group, since) => {
   rows.filter((r) => DEMO_MAX[r.game]).forEach((r) => { const k = r.player + '|' + r.day; cnt[k] = (cnt[k] || 0) + 1; });
   const nGames = Object.keys(DEMO_MAX).length;
   const all = rows.map((r) => ({ game: r.game, player: r.player, day: r.day, score: r.score, full: true }))
-    .concat(Object.entries(tot).map(([k, v]) => { const [player, day] = k.split('|'); return { game: '_dagscore', player, day, score: Math.round(v / DEMO_N(day) * 10) / 10, full: cnt[k] >= nGames }; }));
+    .concat(Object.entries(tot).map(([k, v]) => { const [player, day] = k.split('|'); return { game: '_dagscore', player, day, score: Math.round(v / DEMO_N(day) * 10), full: cnt[k] >= nGames }; }));
   const days = {};
   all.forEach((r) => { (days[r.game + '|' + r.day] = days[r.game + '|' + r.day] || []).push(r); });
   const out = {};
@@ -80,7 +80,7 @@ const demoForm = (group, since) => {
     o.played++; if (r.full) { o.sum += r.score; o.nFull++; }
     if (d.length >= 2) { o.duels++; if (r.score === best) { if (nTop === 1) o.wins++; else o.ties++; } }
   });
-  return Object.values(out).map(({ sum, nFull, ...o }) => ({ ...o, avg_score: nFull ? (o.game === '_dagscore' ? Math.round(sum / nFull * 10) / 10 : Math.round(sum / nFull)) : null }));
+  return Object.values(out).map(({ sum, nFull, ...o }) => ({ ...o, avg_score: nFull ? Math.round(sum / nFull) : null }));
 };
 // In de voorbeeldversie heeft Sanne alvast een spel aan de groep toegevoegd.
 const demoGroupGames = IS_DEMO ? [{ group_code: 'DEMO01', game_key: 'wafflegame.net', name: 'Waffle', url: 'https://wafflegame.net', max_score: 15, added_by: 'Sanne', created_at: new Date().toISOString() }] : [];
@@ -93,7 +93,7 @@ const demoDayTop = (group) => {
     const k = r.player + '|' + r.day;
     tot[k] = (tot[k] || 0) + Math.min(r.score / DEMO_MAX[r.game], 1) * 100;
   });
-  return Object.entries(tot).map(([k, v]) => { const [player, day] = k.split('|'); return { player, day, day_score: Math.round(v / DEMO_N(day) * 10) / 10 }; })
+  return Object.entries(tot).map(([k, v]) => { const [player, day] = k.split('|'); return { player, day, day_score: Math.round(v / DEMO_N(day) * 10) }; })
     .sort((a, b) => b.day_score - a.day_score || a.day.localeCompare(b.day)).slice(0, 5).map((r, i) => ({ ...r, rank: i + 1 }));
 };
 const demoTop = (group) => {

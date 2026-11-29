@@ -25,7 +25,7 @@ const play = async (url) => {
 
 import { metaFor, faviconFor, hostOf } from './catalog.js';
 import { getReminders, setReminders, ensurePermission, reschedule } from './reminders.js';
-import { esc, nf, nf1, round1 } from './util.js';
+import { esc, nf } from './util.js';
 import { bigChart } from './chart.js';
 import { confetti, reduceMotion } from './fx.js';
 import { makeBackup } from './backup.js';
@@ -185,7 +185,7 @@ const activeOn = (day) => {
     return !r || !r.created_at || local(r.created_at) <= day;
   });
 };
-// Dagscore = gemiddeld percentage over de spellen van die dag (actief die dag, of die dag gespeeld).
+// Dagscore = gemiddeld percentage × 10 (0–1000) over de spellen van die dag (actief die dag, of die dag gespeeld).
 const gamesOnDay = (day, rows) => new Set([...activeOn(day), ...rows.filter((r) => r.day === day && r.score !== null && maxForKey(r.game)).map((r) => r.game)]).size || 1;
 const dayScores = () => {
   const p = getProfile();
@@ -199,7 +199,7 @@ const dayScores = () => {
   });
   if (p && Object.keys(per).length && !(p.name in per)) per[p.name] = 0;
   const n = gamesOnDay(shownDay, shownRows());
-  const list = Object.entries(per).map(([name, v]) => ({ name, score: round1(v / n) })).sort((a, b) => b.score - a.score);
+  const list = Object.entries(per).map(([name, v]) => ({ name, score: Math.round(v / n * 10) })).sort((a, b) => b.score - a.score);
   const done = list.length > 1 && active.length > 0 && list.every((x) => (played[x.name] || new Set()).size >= active.length);
   return { list, done };
 };
@@ -226,7 +226,7 @@ const renderDayBar = () => {
         const mine = x.name === p.name;
         if (!open && !mine) return `<div class="dpl"><b>${esc(x.name)}</b><i>${HIDDEN}</i></div>`;
         const lead = open && x.score === top;
-        return `<div class="dpl${lead ? ' win' : ''}"><b>${dayRank(x.name) ? `<span class="rk5">#${dayRank(x.name)}</span>` : ''}${esc(x.name)}${lead && done && !tie ? ' ' + TROPHY : ''}</b><i class="${dayRank(x.name) ? 'top' : ''}" data-to="${x.score}" data-key="${esc(shownDay + '|' + x.name)}">${nf1(shownScore[shownDay + '|' + x.name] ?? x.score)}</i></div>`;
+        return `<div class="dpl${lead ? ' win' : ''}"><b>${dayRank(x.name) ? `<span class="rk5">#${dayRank(x.name)}</span>` : ''}${esc(x.name)}${lead && done && !tie ? ' ' + TROPHY : ''}</b><i class="${dayRank(x.name) ? 'top' : ''}" data-to="${x.score}" data-key="${esc(shownDay + '|' + x.name)}">${nf(shownScore[shownDay + '|' + x.name] ?? x.score)}</i></div>`;
       }).join('') + '</div>'
     : `<span class="dn">${isToday() ? 'Nog niemand gespeeld vandaag' : 'Die dag speelde niemand'}</span>`);
   countUp();
@@ -520,7 +520,7 @@ const formTile = (title, rows, me, isDay, wide, key = '') => {
   const cls = `fm${wide ? ' wide' : ''}" data-chart="${esc(key)}`;
   if (!list.length) return `<div class="${cls}">${head}<p class="none">Nog niet gespeeld in deze periode</p></div>`;
   // dagscore: gemiddelde alleen over dagen waarop alles gespeeld is (kan dus leeg zijn)
-  const avg = (r) => 'gem. ' + (r.avg_score === null || r.avg_score === undefined ? '–' : (isDay ? nf1(r.avg_score) : nf(r.avg_score)));
+  const avg = (r) => 'gem. ' + (r.avg_score === null || r.avg_score === undefined ? '–' : nf(r.avg_score));
   if (list.length === 2) {
     // ik links, de ander rechts
     const a = list.find((r) => r.player === me) || list[0], b = list.find((r) => r !== a);
@@ -569,7 +569,7 @@ const showBoard = async () => {
   const spoil = (r, k) => !!k && r.day === today && r.player !== p.name && !iPlayed(k); // dagscore nooit verbergen
   // brede tegel bovenaan: hoogste dagscores ooit
   const dayTile = `<div class="lb wide"><h3><span class="gt">Dagscore</span><span class="gd"></span></h3>` + (dayTop.length
-    ? '<ol>' + dayTop.map((r, i) => row(r, i, nf1(r.day_score), spoil(r, null))).join('') + '</ol>'
+    ? '<ol>' + dayTop.map((r, i) => row(r, i, nf(r.day_score), spoil(r, null))).join('') + '</ol>'
     : '<p class="none">Nog geen dagscores</p>') + '</div>';
   // zelfde volgorde als de Spellen-tab
   boardList.innerHTML = dayTile + games.map((g) => {
@@ -693,9 +693,9 @@ const countUp = () => {
   document.querySelectorAll('#daybar [data-to]').forEach((el) => {
     const key = el.dataset.key, to = Number(el.dataset.to), from = shownScore[key] ?? to;
     shownScore[key] = to;
-    if (from === to || reduceMotion()) { el.textContent = nf1(to); return; }
+    if (from === to || reduceMotion()) { el.textContent = nf(to); return; }
     const t0 = performance.now(), dur = 700;
-    const tick = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = nf1(round1(from + (to - from) * e)); if (k < 1) requestAnimationFrame(tick); };
+    const tick = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = nf(Math.round(from + (to - from) * e)); if (k < 1) requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   });
 };
@@ -792,10 +792,10 @@ const openChart = async (g) => {
       const [n, d] = k.split('|');
       const active = act[d] || (act[d] = activeOn(d));
       if (!active.length || !active.every((x) => cnt[k].has(x))) return;
-      (series[n] = series[n] || []).push({ d, v: round1(v / gamesOnDay(d, hist)) });
+      (series[n] = series[n] || []).push({ d, v: Math.round(v / gamesOnDay(d, hist) * 10) });
     });
   }
-  $('chartBody').innerHTML = bigChart(series, p.name, from, to, lbDays, !g);
+  $('chartBody').innerHTML = bigChart(series, p.name, from, to, lbDays);
 };
 $('chartClose').addEventListener('click', () => chartDlg.close());
 chartDlg.addEventListener('click', (e) => { if (e.target === chartDlg) chartDlg.close(); });
