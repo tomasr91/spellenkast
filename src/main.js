@@ -30,6 +30,8 @@ import { bigChart } from './chart.js';
 import { confetti, reduceMotion } from './fx.js';
 import { makeBackup } from './backup.js';
 import { checkForUpdate, openDownload, versionLabel } from './update.js';
+const ICON_CHECK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const ICON_PEN = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 import { getProfile, setProfile, newGroupCode, dayStr, saveScore, loadScores, deleteScore, loadTop, loadDayTop, loadForm, loadHistory, loadGroupGames, loadGameMax, addGroupGame, removeGroupGame, parseScore, detectGame, isDemo } from './scores.js';
 
 const KEY = 'spellenkast-v1';
@@ -87,7 +89,7 @@ const card = (g, i) => {
 };
 // In Bewerken: knop om je eigen score van vandaag aan te passen
 const myToday = (g) => { const p = getProfile(); return p ? todayRows().find((r) => r.player === p.name && r.game === gameKey(g)) : null; };
-const myScoreBtn = (g, i) => { const r = myToday(g); return r ? `<button type="button" class="myscore" data-edit="${i}" aria-label="Jouw score aanpassen">✎ ${nf(r.score)}</button>` : ''; };
+const myScoreBtn = (g, i) => { const r = myToday(g); return r ? `<button type="button" class="myscore" data-edit="${i}" aria-label="Jouw score aanpassen">${ICON_PEN}${nf(r.score)}</button>` : ''; };
 
 // Max score van een spel: uit de catalogus, of zelf opgegeven bij toevoegen.
 // Max per vast spel komt uit de database (game_max) en wordt bewaard voor offline gebruik;
@@ -153,7 +155,7 @@ const cardStats = (g) => {
   if (!all.length) return '';
   if (isToday() && !iPlayed(k)) {
     // nog niet zelf gespeeld: alleen wie al gespeeld heeft, zonder score
-    return '<span class="stats">' + all.slice(0, 2).map((r) => `<span class="ts done" title="Gespeeld; score zie je als je zelf gespeeld hebt"><b>${esc(r.player)}</b><i>✓</i></span>`).join('') + '</span>';
+    return '<span class="stats">' + all.slice(0, 2).map((r) => `<span class="ts done" title="Gespeeld; score zie je als je zelf gespeeld hebt"><b>${esc(r.player)}</b><i aria-label="gespeeld">${ICON_CHECK}</i></span>`).join('') + '</span>';
   }
   const top = all.sort((a, b) => Number(b.score) - Number(a.score)).slice(0, 2);
   const best = top.length > 1 ? Number(top[0].score) : null;
@@ -203,7 +205,7 @@ const renderDayBar = () => {
         const mine = x.name === p.name;
         if (!open && !mine) return `<div class="dpl"><b>${esc(x.name)}</b><i>${HIDDEN}</i></div>`;
         const lead = open && x.score === top;
-        return `<div class="dpl${lead ? ' win' : ''}"><b>${dayRank(x.name) ? `<span class="rk5">#${dayRank(x.name)}</span>` : ''}${esc(x.name)}${lead && done && !tie ? ' ' + TROPHY : ''}${lead && !done ? ' <span class="st">★</span>' : ''}</b><i class="${dayRank(x.name) ? 'top' : ''}" data-to="${x.score}" data-key="${esc(shownDay + '|' + x.name)}">${shownScore[shownDay + '|' + x.name] ?? x.score}</i></div>`;
+        return `<div class="dpl${lead ? ' win' : ''}"><b>${dayRank(x.name) ? `<span class="rk5">#${dayRank(x.name)}</span>` : ''}${esc(x.name)}${lead && done && !tie ? ' ' + TROPHY : ''}</b><i class="${dayRank(x.name) ? 'top' : ''}" data-to="${x.score}" data-key="${esc(shownDay + '|' + x.name)}">${shownScore[shownDay + '|' + x.name] ?? x.score}</i></div>`;
       }).join('') + '</div>'
     : `<span class="dn">${isToday() ? 'Nog niemand gespeeld vandaag' : 'Die dag speelde niemand'}</span>`);
   countUp();
@@ -491,7 +493,7 @@ const formTile = (title, rows, me, isDay, wide, key = '') => {
   const list = rows.slice().sort((a, b) => b.wins - a.wins || (Number(b.avg_score) || 0) - (Number(a.avg_score) || 0));
   const duels = Math.max(0, ...list.map((r) => r.duels));
   const lead = list.length > 1 && list[0].wins > list[1].wins ? list[0].player : null;
-  const head = `<h3><span>${esc(title)}</span>${lead ? `<span class="lead">♛ ${esc(lead)}</span>` : ''}</h3>`;
+  const head = `<h3><span>${esc(title)}</span>${lead ? `<span class="lead">${esc(lead)}</span>` : ''}</h3>`;
   const cls = `fm${wide ? ' wide' : ''}" data-chart="${esc(key)}`;
   if (!list.length) return `<div class="${cls}">${head}<p class="none">Nog niet gespeeld in deze periode</p></div>`;
   // dagscore: gemiddelde alleen over dagen waarop alles gespeeld is (kan dus leeg zijn)
@@ -682,7 +684,7 @@ const maybeCelebrateDay = (done, open, winner) => {
   let last = ''; try { last = localStorage.getItem(CELEB) || ''; } catch (e) {}
   if (last === dayStr()) return;
   try { localStorage.setItem(CELEB, dayStr()); } catch (e) {}
-  setTimeout(() => { confetti(); showInfo('🏆 Je wint vandaag!'); }, 400);
+  setTimeout(() => { confetti(); showInfo('Je wint vandaag'); }, 400);
 };
 
 // Nieuw record: kom je met deze score in een top 5 (spel of dagscore), dan zie je meteen welke plek.
@@ -695,9 +697,9 @@ const announceRecord = async (g) => {
     const mine = top.find((r) => r.game === k && r.player === p.name && r.day === today);
     const myDay = iDoneAll() ? dayTop.find((r) => r.player === p.name && r.day === today) : null;
     const parts = [];
-    if (mine) parts.push(Number(mine.rank) === 1 ? `Nieuw record bij ${g.name}!` : `Plek ${mine.rank} in de top 5 van ${g.name}`);
-    if (myDay) parts.push(Number(myDay.rank) === 1 ? 'en je hoogste dagscore ooit!' : `dagscore op plek ${myDay.rank}`);
-    if (parts.length) { showInfo('🎉 ' + parts.join(' · ')); confetti(); }
+    if (mine) parts.push(Number(mine.rank) === 1 ? `Nieuw record bij ${g.name}` : `Plek ${mine.rank} in de top 5 van ${g.name}`);
+    if (myDay) parts.push(Number(myDay.rank) === 1 ? 'en je hoogste dagscore ooit' : `dagscore op plek ${myDay.rank}`);
+    if (parts.length) { showInfo(parts.join(' · ')); confetti(); }
   } catch (e) {}
 };
 const showInfo = (text) => {
@@ -886,7 +888,7 @@ $('backupGo').addEventListener('click', async () => {
   const p = getProfile(), bi = $('backupInfo'), btn = $('backupGo');
   if (!p) { bi.textContent = 'Eerst groep kiezen'; bi.className = 'chev bad'; return; }
   btn.disabled = true; bi.textContent = '…'; bi.className = 'chev';
-  try { const n = await makeBackup(p); bi.textContent = `✓ ${n} scores`; bi.className = 'chev ok'; }
+  try { const n = await makeBackup(p); bi.textContent = `${n} scores opgeslagen`; bi.className = 'chev ok'; }
   catch (e) { bi.textContent = 'Mislukt'; bi.className = 'chev bad'; }
   btn.disabled = false;
 });
