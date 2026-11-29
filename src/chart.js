@@ -1,6 +1,6 @@
 // Grafiek: losse scores als stipjes, lijn = voortschrijdend gemiddelde
 import { dayStr } from './scores.js';
-import { esc, nf } from './util.js';
+import { esc, nf, nf1, round1 } from './util.js';
 
 // Voortschrijdend gemiddelde per speler over 'win' kalenderdagen (alleen dagen waarop gespeeld is).
 export const movingAvg = (pts, win) => {
@@ -18,7 +18,8 @@ const maWindow = (from, to, days) => {
   const span = Math.round((new Date(to + 'T12:00:00') - new Date(from + 'T12:00:00')) / 86400000) + 1;
   return Math.max(7, Math.min(30, Math.round(span / 8)));
 };
-export const bigChart = (series, me, from, to, days) => {
+export const bigChart = (series, me, from, to, days, dec = false) => {
+  const fmt = (v) => (dec ? nf1(round1(v)) : nf(Math.round(v)));
   const players = Object.keys(series);
   const vals = players.flatMap((n) => series[n].map((x) => x.v));
   if (!vals.length) return '<p class="none">Nog geen scores in deze periode.</p>';
@@ -42,8 +43,8 @@ export const bigChart = (series, me, from, to, days) => {
       + (ma.length ? `<circle class="${cls}" cx="${X(ma[ma.length - 1].d).toFixed(1)}" cy="${Y(ma[ma.length - 1].v).toFixed(1)}" r="3.5"/>` : '');
   }).join('');
   const legend = players.sort((a, b) => (a === me ? -1 : 0) - (b === me ? -1 : 0)).map((n) => {
-    const v = series[n].map((x) => x.v); const avg = Math.round(v.reduce((a, b) => a + b, 0) / v.length);
-    return `<span class="${n === me ? 'me' : 'ot'}"><i></i>${esc(n)} <small>gem. ${nf(avg)} · beste ${nf(Math.round(Math.max(...v)))}</small></span>`;
+    const v = series[n].map((x) => x.v); const avg = v.reduce((a, b) => a + b, 0) / v.length;
+    return `<span class="${n === me ? 'me' : 'ot'}"><i></i>${esc(n)} <small>gem. ${fmt(avg)} · beste ${fmt(Math.max(...v))}</small></span>`;
   }).join('');
   return `<svg class="bigchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Verloop van de scores">${ticks}${xl}${lines}</svg><div class="legend">${legend}</div>`;
 };
