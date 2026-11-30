@@ -22,6 +22,28 @@
   "manual": false
  },
  {
+  "id": 77,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "chainle.io",
+  "day": "2026-11-29",
+  "score": 2811,
+  "result": "Chainle #102 · 2,811 🔗\nBeat 50% of players\n🟧🟨🟨🟧🟧\nhttps://chainle.io",
+  "created_at": "2026-11-29T09:12:19.319834+00:00",
+  "manual": false
+ },
+ {
+  "id": 84,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "chainle.io",
+  "day": "2026-11-30",
+  "score": 3141,
+  "result": "Chainle #103 · 3,141 🔗\nBeat 56% of players\n🟩🟧🟧🟨🟧\nhttps://chainle.io",
+  "created_at": "2026-11-30T10:55:09.246783+00:00",
+  "manual": false
+ },
+ {
   "id": 32,
   "group_code": "DG5QEW",
   "player": "Erik",
@@ -55,6 +77,28 @@
   "manual": false
  },
  {
+  "id": 73,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "farflung.game",
+  "day": "2026-11-29",
+  "score": 225,
+  "result": "Farflung #56 · 225/500 km\nCommon · Elusive · Miss · Miss · Farflung\nhttps://farflung.game/s/95hxfc?e=56",
+  "created_at": "2026-11-29T06:48:57.826562+00:00",
+  "manual": false
+ },
+ {
+  "id": 79,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "farflung.game",
+  "day": "2026-11-30",
+  "score": 325,
+  "result": "Farflung #57 · 325/500 km\nElusive · Elusive · Miss · Rare · Elusive\nhttps://farflung.game/s/r5fd5z?e=57",
+  "created_at": "2026-11-30T06:32:33.665339+00:00",
+  "manual": false
+ },
+ {
   "id": 7,
   "group_code": "DG5QEW",
   "player": "Erik",
@@ -74,6 +118,28 @@
   "score": 2170,
   "result": "Extraplot · Nov 28, 2026\n🟨🟨🟩⬜🟨 2,170 / 5,000\n\nCan you beat 2,170?\nhttps://guessdash.com/extraplot?c=79ezub",
   "created_at": "2026-11-28T07:35:01.671847+00:00",
+  "manual": false
+ },
+ {
+  "id": 78,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "guessdash.com/extraplot",
+  "day": "2026-11-29",
+  "score": 1376,
+  "result": "Extraplot · Nov 29, 2026\n⬜🟧🟩⬜🟨 1,376 / 5,000\n3 days of Extraplot in a row.\n\nCan you beat 1,376?\nhttps://guessdash.com/extraplot?c=ao67to",
+  "created_at": "2026-11-29T09:13:55.900599+00:00",
+  "manual": false
+ },
+ {
+  "id": 80,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "guessdash.com/extraplot",
+  "day": "2026-11-30",
+  "score": 2375,
+  "result": "Extraplot · Nov 30, 2026\n🟩⬜🟩⬜🟨 2,375 / 5,000\nI beat 74% of players.\n\nCan you beat 2,375?\nhttps://guessdash.com/extraplot?c=fn4295",
+  "created_at": "2026-11-30T06:35:13.047018+00:00",
   "manual": false
  },
  {
@@ -110,6 +176,17 @@
   "manual": false
  },
  {
+  "id": 74,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "krillion.io",
+  "day": "2026-11-29",
+  "score": 340,
+  "result": "Krillion #137 🦐\n340\n\n🦑🫧🦑🐟🦑🦑🦑",
+  "created_at": "2026-11-29T06:54:54.912841+00:00",
+  "manual": false
+ },
+ {
   "id": 9,
   "group_code": "DG5QEW",
   "player": "Tomas",
@@ -129,6 +206,28 @@
   "score": 3303,
   "result": "Chainle #101 · 3,303 🔗\nBeat 73% of players\n🟨🟥🟧🟩🟩\nhttps://chainle.io",
   "created_at": "2026-11-28T06:55:05.729598+00:00",
+  "manual": false
+ },
+ {
+  "id": 71,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "chainle.io",
+  "day": "2026-11-29",
+  "score": 1803,
+  "result": "Chainle #102 · 1,803 🔗\nBeat 4% of players\n🟥🟧🟧🟧🟧\nhttps://chainle.io",
+  "created_at": "2026-11-29T06:41:46.883185+00:00",
+  "manual": false
+ },
+ {
+  "id": 81,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "chainle.io",
+  "day": "2026-11-30",
+  "score": 3301,
+  "result": "Chainle #103 · 3,301 🔗\nBeat 67% of players\n🟩🟧🟨🟥🟩\nhttps://chainle.io",
+  "created_at": "2026-11-30T07:00:02.273887+00:00",
   "manual": false
  },
  {
@@ -165,6 +264,28 @@
   "manual": false
  },
  {
+  "id": 75,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "farflung.game",
+  "day": "2026-11-29",
+  "score": 180,
+  "result": "Farflung #56 · 180/500 km\nCommon · Elusive · Miss · Uncommon · Miss\nhttps://farflung.game/s/xcvn5v?e=56",
+  "created_at": "2026-11-29T07:01:16.046972+00:00",
+  "manual": false
+ },
+ {
+  "id": 83,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "farflung.game",
+  "day": "2026-11-30",
+  "score": 350,
+  "result": "Farflung #57 · 350/500 km\nRare · Rare · Rare · Rare · Rare\nhttps://farflung.game/s/3c4tjb?e=57",
+  "created_at": "2026-11-30T07:19:08.877816+00:00",
+  "manual": false
+ },
+ {
   "id": 8,
   "group_code": "DG5QEW",
   "player": "Tomas",
@@ -187,6 +308,28 @@
   "manual": false
  },
  {
+  "id": 72,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "guessdash.com/extraplot",
+  "day": "2026-11-29",
+  "score": 3082,
+  "result": "Extraplot · Nov 29, 2026\n🟨🟩🟩🟧🟩 3,082 / 5,000\nI beat 96% of players.\n\nCan you beat 3,082?\nhttps://guessdash.com/extraplot?c=jwvf36",
+  "created_at": "2026-11-29T06:45:42.289329+00:00",
+  "manual": false
+ },
+ {
+  "id": 82,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "guessdash.com/extraplot",
+  "day": "2026-11-30",
+  "score": 1492,
+  "result": "Extraplot · Nov 30, 2026\n🟩🟧⬜⬜🟨 1,492 / 5,000\n4 days of Extraplot in a row.\n\nCan you beat 1,492?\nhttps://guessdash.com/extraplot?c=vjt50y",
+  "created_at": "2026-11-30T07:06:56.304446+00:00",
+  "manual": false
+ },
+ {
   "id": 10,
   "group_code": "DG5QEW",
   "player": "Tomas",
@@ -206,6 +349,17 @@
   "score": 220,
   "result": "Krillion #136 🦐\n220\n\n🫧🦑🐟🐟🐟🦑⬛",
   "created_at": "2026-11-28T08:18:02.823511+00:00",
+  "manual": false
+ },
+ {
+  "id": 76,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "krillion.io",
+  "day": "2026-11-29",
+  "score": 355,
+  "result": "Krillion #137 🦐\n355\n\n🐟🦑🦑🏮🐟🐟🦑",
+  "created_at": "2026-11-29T08:02:32.536893+00:00",
   "manual": false
  }
 ]
