@@ -536,6 +536,26 @@ const formTile = (title, rows, me, isDay, wide, key = '') => {
   return `<div class="${cls}">${head}<ul class="multi">` + list.map((r) => `<li><b>${esc(r.player)}</b><span>${r.wins} gewonnen</span><span>${avg(r)}</span></li>`).join('') + `</ul>${spark}</div>`;
 };
 
+// Scorebord voor twee spelers: namen één keer bovenaan, per spel één regel met gewonnen duels en een balk.
+// Vaste kleur per speler (ik paars, de ander mint); gelijke stand grijs. Ingedrukt houden opent de grafiek.
+const scoreboard = (form, me, other) => {
+  const line = (title, key, day) => {
+    const rows = form.filter((r) => r.game === key);
+    const a = rows.find((r) => r.player === me), b = rows.find((r) => r.player === other);
+    const wa = a ? a.wins : 0, wb = b ? b.wins : 0, ties = Math.min(a ? a.ties : 0, b ? b.ties : 0);
+    const total = wa + wb + ties, played = !!(a || b);
+    const pct = (n) => (total ? (n / total) * 100 : 0);
+    const tie = !played || wa === wb;
+    const num = (n, cls) => `<i class="${cls}${tie ? ' eq' : ''}">${played ? n : '–'}</i>`;
+    return `<div class="sbr${day ? ' day' : ''}" data-chart="${esc(key)}"><span class="g">${esc(title)}</span>${num(wa, 'me')}`
+      + `<span class="bar" role="img" aria-label="${esc(me)} ${wa}, gelijk ${ties}, ${esc(other)} ${wb}">${total ? `<span class="a" style="width:${pct(wa)}%"></span><span class="t" style="width:${pct(ties)}%"></span><span class="b" style="width:${pct(wb)}%"></span>` : ''}</span>`
+      + `${num(wb, 'ot')}</div>`;
+  };
+  return `<div class="sb"><div class="sbh"><span></span><b class="me">${esc(me)}</b><b class="ot">${esc(other)}</b></div>`
+    + line('Dagscore', '_dagscore', true)
+    + games.map((g) => line(g.name, gameKey(g), false)).join('') + '</div>';
+};
+
 // ---- Verloop per speler (voor de grafiek) ----
 const seriesFor = (hist, filter, value) => {
   const out = {};
@@ -556,6 +576,8 @@ const showBoard = async () => {
     try { form = await loadForm(p.group, since); }
     catch (x) { boardList.innerHTML = '<p class="msg" style="grid-column:1/-1">Kon de onderlinge stand niet ophalen. Controleer je internetverbinding.</p>'; return; }
     if (lbView !== 'form') return;
+    const others = [...new Set(form.map((r) => r.player))].filter((n) => n !== p.name);
+    if (others.length === 1) { boardList.innerHTML = scoreboard(form, p.name, others[0]); return; }
     boardList.innerHTML = formTile('Dagscore', form.filter((r) => r.game === '_dagscore'), p.name, true, true, '_dagscore')
       + games.map((g) => { const k = gameKey(g); return formTile(g.name, form.filter((r) => r.game === k), p.name, false, false, k); }).join('');
     return;
@@ -809,13 +831,13 @@ const lpStart = (e, target) => {
 };
 const lpCancel = (e) => { if (!lp) return; if (e && e.type === 'pointermove' && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) < 10) return; clearTimeout(lp.t); lp = null; };
 boardList.addEventListener('pointerdown', (e) => {
-  const t = e.target.closest('.fm[data-chart]');
+  const t = e.target.closest('[data-chart]');
   if (!t || lbView !== 'form') return;
   const k = t.dataset.chart;
   lpStart(e, () => (k === '_dagscore' ? null : games.find((g) => gameKey(g) === k)));
 });
 ['pointermove', 'pointerup', 'pointercancel', 'pointerleave'].forEach((t) => boardList.addEventListener(t, lpCancel));
-boardList.addEventListener('contextmenu', (e) => { if (e.target.closest('.fm')) e.preventDefault(); });
+boardList.addEventListener('contextmenu', (e) => { if (e.target.closest('.fm,.sb')) e.preventDefault(); });
 $('daybar').addEventListener('click', (e) => {
   const b = e.target.closest('[data-day]');
   if (b && !b.disabled) goDay(Number(b.dataset.day));
