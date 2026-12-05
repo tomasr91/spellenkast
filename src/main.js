@@ -364,13 +364,14 @@ grid.addEventListener('pointerdown', (e) => {
   if (editing || !p || e.button > 0 || !(isToday() || canAddPast())) return;
   const c = e.target.closest('.card'); if (!c) return;
   const g = games[+c.dataset.idx]; if (!g) return;
-  if (shownRows().some((r) => r.player === p.name && r.game === gameKey(g))) return;
+  const mine = shownRows().find((r) => r.player === p.name && r.game === gameKey(g));
+  if (mine && !mine.typed) return; // via Delen ingevoerd: niet via vasthouden aan te passen
   const day = shownDay;
   cancelPress();
   press = { x: e.clientX, y: e.clientY, t: setTimeout(() => {
     press = null; pressFired = true;
     if (navigator.vibrate) navigator.vibrate(15);
-    openScorePast(g, day);
+    openScorePast(g, day, mine);
   }, 550) };
 });
 grid.addEventListener('pointermove', (e) => { if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) cancelPress(); });
@@ -668,7 +669,7 @@ let scorePast = null; // { g, day } als je een score van een eerdere dag toevoeg
 const resetDel = () => { const d = $('scoreDel'); d.classList.remove('sure'); d.textContent = 'Verwijderen'; };
 const openScoreEdit = (g, row) => {
   if (!g || !row) return;
-  scoreEdit = { g, day: row.day }; scorePast = null; $('sFull').hidden = false; sval.placeholder = 'Wordt herkend uit de uitslag';
+  scoreEdit = { g, day: row.day, typed: !!row.typed }; scorePast = null; $('sFull').hidden = false; sval.placeholder = 'Wordt herkend uit de uitslag';
   sgame.innerHTML = games.map((x, i) => `<option value="${i}">${esc(x.name)}</option>`).join('');
   sgame.value = String(games.indexOf(g)); sgame.disabled = true;
   stext.value = row.result || ''; sval.value = String(Number(row.score)); scoreErr.textContent = '';
@@ -689,15 +690,16 @@ const openScore = (g, shared) => {
   if (!getProfile()) openSetup(go); else go();
 };
 // Score zelf invullen (eerdere dag, of vandaag via Bewerken): spel en dag liggen vast (staan in de titel), alleen het getal.
-const openScorePast = (g, day) => {
+// row: een eerder zelf ingetypte score van die dag → aanpassen (of verwijderen)
+const openScorePast = (g, day, row) => {
   if (!g) return;
-  scoreEdit = null; scorePast = { g, day };
+  scoreEdit = null; scorePast = { g, day, row: row || null };
   sgame.innerHTML = games.map((x, i) => `<option value="${i}">${esc(x.name)}</option>`).join('');
   sgame.value = String(games.indexOf(g)); sgame.disabled = true;
   const label = day === dayStr() ? 'vandaag' : new Date(day + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
   $('scoreTitle').textContent = `${g.name} · ${label}`;
-  $('sFull').hidden = true; $('scoreDel').hidden = true;
-  stext.value = ''; sval.value = ''; sval.placeholder = ''; scoreErr.textContent = '';
+  $('sFull').hidden = true; $('scoreDel').hidden = !row; resetDel();
+  stext.value = ''; sval.value = row ? String(row.score) : ''; sval.placeholder = ''; scoreErr.textContent = '';
   scoreDlg.showModal();
   sval.focus();
 };
@@ -722,11 +724,13 @@ $('scoreCancel').addEventListener('click', () => scoreDlg.close());
 $('scoreDel').addEventListener('click', async () => {
   const d = $('scoreDel');
   if (!d.classList.contains('sure')) { d.classList.add('sure'); d.textContent = 'Zeker weten?'; return; }
-  const p = getProfile(); if (!p || !scoreEdit) return;
+  const target = scoreEdit || (scorePast && scorePast.row ? scorePast : null);
+  const p = getProfile(); if (!p || !target) return;
   d.disabled = true;
   try {
-    await deleteScore({ group: p.group, player: p.name, game: gameKey(scoreEdit.g), day: scoreEdit.day });
+    await deleteScore({ group: p.group, player: p.name, game: gameKey(target.g), day: target.day });
     scoreDlg.close();
+    if (target.day !== dayStr()) { try { pastRows[target.day] = await loadScores(p.group, target.day); } catch (x) {} }
     await refreshHome();
   } catch (x) { scoreErr.textContent = 'Verwijderen lukte niet. ' + x.message; }
   finally { d.disabled = false; resetDel(); }
@@ -743,7 +747,7 @@ scoreForm.addEventListener('submit', async (e) => {
   try {
     const editing0 = scoreEdit, past0 = scorePast;
     const day = editing0 ? editing0.day : past0 ? past0.day : dayStr();
-    const added = await saveScore({ group: p.group, player: p.name, game: gameKey(g), day, score, result: stext.value.trim().slice(0, 2000) || null, onlyNew: !!past0 });
+    const added = await saveScore({ group: p.group, player: p.name, game: gameKey(g), day, score, result: stext.value.trim().slice(0, 2000) || null, onlyNew: !!past0 && !past0.row, typed: !!past0 || !!(editing0 && editing0.typed) });
     if (past0) {
       if (!added) { scoreErr.textContent = 'Je hebt voor die dag al een score bij dit spel.'; return; }
       scoreDlg.close();

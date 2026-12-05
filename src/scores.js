@@ -106,18 +106,18 @@ const demoTop = (group) => {
 
 // onlyNew: alleen toevoegen, nooit een bestaande score overschrijven (scores van een eerdere dag).
 // Geeft false terug als er al een score stond.
-export async function saveScore({ group, player, game, day, score, result, onlyNew = false }) {
+export async function saveScore({ group, player, game, day, score, result, onlyNew = false, typed = false }) {
   if (IS_DEMO) {
     const i = demoRows.findIndex((r) => r.group_code === group && r.player === player && r.game === game && r.day === day);
     if (onlyNew && i >= 0) return false;
-    const row = { group_code: group, player, game, day, score, result, created_at: new Date().toISOString() };
+    const row = { group_code: group, player, game, day, score, result, typed, created_at: new Date().toISOString() };
     if (i >= 0) demoRows[i] = row; else demoRows.push(row);
     return true;
   }
   const res = await fetch(`${SUPABASE_URL}/rest/v1/scores?on_conflict=group_code,player,game,day`, {
     method: 'POST',
     headers: headers({ Prefer: `resolution=${onlyNew ? 'ignore' : 'merge'}-duplicates,return=${onlyNew ? 'representation' : 'minimal'}` }),
-    body: JSON.stringify({ group_code: group, player, game, day, score, result })
+    body: JSON.stringify({ group_code: group, player, game, day, score, result, typed })
   });
   if (!res.ok) throw new Error(`Opslaan mislukt (${res.status}): ${(await res.text()).slice(0, 200)}`);
   if (onlyNew) return (await res.json()).length > 0;
@@ -138,7 +138,7 @@ export async function deleteScore({ group, player, game, day }) {
 
 export async function loadScores(group, day) {
   if (IS_DEMO) return demoRows.filter((r) => r.group_code === group && r.day === day).map((r) => ({ ...r }));
-  const q = `group_code=eq.${encodeURIComponent(group)}&day=eq.${day}&select=player,game,score,result,created_at&order=score.desc.nullslast`;
+  const q = `group_code=eq.${encodeURIComponent(group)}&day=eq.${day}&select=player,game,score,result,typed,created_at&order=score.desc.nullslast`;
   const res = await fetch(`${SUPABASE_URL}/rest/v1/scores?${q}`, { headers: headers() });
   if (!res.ok) throw new Error(`Ophalen mislukt (${res.status}): ${(await res.text()).slice(0, 200)}`);
   return res.json();
