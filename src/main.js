@@ -162,10 +162,14 @@ const cardStats = (g) => {
   if (!p) return '';
   const k = gameKey(g);
   const all = shownRows().filter((r) => r.game === k && r.score !== null && r.score !== undefined);
-  // Eerdere dag (max 7 dagen terug) en jij hebt dit spel die dag niet gedaan: jouw regel met een + om toe te voegen
-  if (canAddPast() && !shownRows().some((r) => r.player === p.name && r.game === k)) {
+  // Score zelf invullen als je dit spel die dag niet hebt gedaan: jouw regel met een +.
+  // Eerdere dag (max 7 dagen terug) altijd; vandaag alleen onder Bewerken (bijv. gespeeld op de laptop).
+  const addToday = isToday() && editing;
+  if ((canAddPast() || addToday) && !shownRows().some((r) => r.player === p.name && r.game === k)) {
     const others = all.sort((a, b) => Number(b.score) - Number(a.score)).slice(0, 1);
-    return '<span class="stats">' + others.map((r) => `<span class="ts"><b>${esc(r.player)}</b><i>${nf(r.score)}</i></span>`).join('')
+    return '<span class="stats">' + others.map((r) => addToday
+      ? `<span class="ts done"><b>${esc(r.player)}</b><i aria-label="gespeeld">${ICON_CHECK}</i></span>` // vandaag: geen spoiler
+      : `<span class="ts"><b>${esc(r.player)}</b><i>${nf(r.score)}</i></span>`).join('')
       + `<button type="button" class="ts addrow" data-add="${games.indexOf(g)}" aria-label="Score toevoegen voor ${esc(g.name)}"><b>${esc(p.name)}</b><i>+</i></button></span>`;
   }
   if (!all.length) return '';
@@ -676,7 +680,7 @@ const openScore = (g, shared) => {
   };
   if (!getProfile()) openSetup(go); else go();
 };
-// Score toevoegen voor een eerdere dag: spel en dag liggen vast (staan in de titel), alleen het getal invullen.
+// Score zelf invullen (eerdere dag, of vandaag via Bewerken): spel en dag liggen vast (staan in de titel), alleen het getal.
 const openScorePast = (g, day) => {
   if (!g) return;
   scoreEdit = null; scorePast = { g, day };
@@ -735,8 +739,9 @@ scoreForm.addEventListener('submit', async (e) => {
     if (past0) {
       if (!added) { scoreErr.textContent = 'Je hebt voor die dag al een score bij dit spel.'; return; }
       scoreDlg.close();
-      try { pastRows[day] = await loadScores(p.group, day); } catch (x) {}
-      await refreshHome(); // top 5 en dagscores bijwerken; geen confetti voor een oude dag
+      if (day !== dayStr()) { try { pastRows[day] = await loadScores(p.group, day); } catch (x) {} }
+      await refreshHome(); // top 5 en dagscores bijwerken; geen confetti
+      if (day === dayStr()) planReminders();
       return;
     }
     scoreDlg.close();
