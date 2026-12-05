@@ -206,6 +206,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 /* Geen spoilers, verloop */
 .hid{letter-spacing:.1em;color:var(--mute);font-weight:600}
 .daybar .dpl i .hid{font-size:28px;color:#cbbfa8}
+.ts.addrow{width:100%;border:0;background:transparent;padding:8px 0;margin:-8px 0;font:inherit;font-size:13.5px;line-height:1.4;color:var(--purple);cursor:pointer;text-align:left}
+.ts.addrow i{font-size:18px;line-height:1;font-weight:400;width:20px;text-align:right}
+.ts.addrow:active{opacity:.6}
 .ts.done{color:var(--mute)}
 .ts.done i{display:inline-flex;color:var(--mute)}
 .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -300,12 +303,6 @@ input:focus{outline:none;border-color:var(--gold)}
 .btn.danger{color:#d6284a;border-color:#f0c4cb;margin-right:auto}
 .btn.danger.sure{background:#d6284a;border-color:#d6284a;color:#fff}
 .myscore{display:none;align-self:flex-start;margin-top:4px;min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--edge);background:var(--card);color:var(--purple);font:600 14px Rubik,sans-serif;cursor:pointer}
-.side{flex:none;width:108px;display:flex;flex-direction:column;align-items:stretch;gap:6px}
-.side .stats{width:auto}
-.side .addpast{align-self:flex-end;margin-top:0}
-.addpast{display:inline-flex;align-items:center;align-self:flex-start;margin-top:4px;min-height:34px;padding:0 12px;border-radius:999px;border:1.5px dashed var(--edge);background:transparent;color:var(--purple);font:600 14px Rubik,sans-serif;cursor:pointer;white-space:nowrap}
-.addpast:active{background:var(--well)}
-.editing .addpast{display:none}
 .editing .myscore{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .editing .info{flex-direction:column;align-items:flex-start;gap:2px}
 .editing .info .name{flex:none;width:100%}

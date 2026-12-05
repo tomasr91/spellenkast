@@ -84,18 +84,13 @@ const card = (g, i) => {
   return `<div class="card" role="button" tabindex="0" data-idx="${i}" aria-label="Speel ${esc(g.name)}">`
     + `<button class="del" type="button" data-del="${i}" aria-label="Verwijder ${esc(g.name)}">×</button>`
     + `<div class="art" style="--pbg:${bg}">${img}</div>`
-    + `<div class="info"><span class="name">${g.isNew ? '<span class="newtag">Nieuw</span>' : ''}${esc(g.name)}${g.isNew && g.addedBy ? `<span class="newby">van ${esc(g.addedBy)}</span>` : ''}</span>${canAddPast() && myScoreBtn(g, i) ? `<div class="side">${cardStats(g)}${myScoreBtn(g, i)}</div>` : cardStats(g) + myScoreBtn(g, i)}</div>`
+    + `<div class="info"><span class="name">${g.isNew ? '<span class="newtag">Nieuw</span>' : ''}${esc(g.name)}${g.isNew && g.addedBy ? `<span class="newby">van ${esc(g.addedBy)}</span>` : ''}</span>${cardStats(g)}${myScoreBtn(g, i)}</div>`
     + `<span class="grip" data-grip aria-label="Versleep ${esc(g.name)}">${GRIP}</span></div>`;
 };
 // In Bewerken: knop om je eigen score van vandaag aan te passen
 const myToday = (g) => { const p = getProfile(); return p ? todayRows().find((r) => r.player === p.name && r.game === gameKey(g)) : null; };
 const myScoreBtn = (g, i) => {
-  if (canAddPast()) {
-    // eerdere dag (max 7 dagen terug): alleen toevoegen als je dat spel die dag nog niet hebt gedaan
-    const p = getProfile();
-    const mine = p && shownRows().some((r) => r.player === p.name && r.game === gameKey(g));
-    return mine ? '' : `<button type="button" class="addpast" data-add="${i}" aria-label="Score toevoegen voor ${esc(g.name)}">+ Score</button>`;
-  }
+  if (canAddPast()) return ''; // eerdere dag: toevoegen gaat via de regel in de scores (cardStats)
   const r = isToday() ? myToday(g) : null;
   return r ? `<button type="button" class="myscore" data-edit="${i}" aria-label="Jouw score aanpassen">${ICON_PEN}${nf(r.score)}</button>` : '';
 };
@@ -167,6 +162,12 @@ const cardStats = (g) => {
   if (!p) return '';
   const k = gameKey(g);
   const all = shownRows().filter((r) => r.game === k && r.score !== null && r.score !== undefined);
+  // Eerdere dag (max 7 dagen terug) en jij hebt dit spel die dag niet gedaan: jouw regel met een + om toe te voegen
+  if (canAddPast() && !shownRows().some((r) => r.player === p.name && r.game === k)) {
+    const others = all.sort((a, b) => Number(b.score) - Number(a.score)).slice(0, 1);
+    return '<span class="stats">' + others.map((r) => `<span class="ts"><b>${esc(r.player)}</b><i>${nf(r.score)}</i></span>`).join('')
+      + `<button type="button" class="ts addrow" data-add="${games.indexOf(g)}" aria-label="Score toevoegen voor ${esc(g.name)}"><b>${esc(p.name)}</b><i>+</i></button></span>`;
+  }
   if (!all.length) return '';
   if (isToday() && !iPlayed(k)) {
     // nog niet zelf gespeeld: alleen wie al gespeeld heeft, zonder score
