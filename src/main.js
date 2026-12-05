@@ -331,8 +331,9 @@ const refreshHome = async () => {
 const render = () => {
   app.classList.toggle('manual', editing);
   grid.classList.toggle('editing', editing);
+  // Spel toevoegen staat alleen in Bewerken (via Instellingen)
   grid.innerHTML = games.map(card).join('')
-    + '<button class="add" type="button" id="addBtn"><span>+</span>Spel toevoegen</button>';
+    + (editing ? '<button class="add" type="button" id="addBtn"><span>+</span>Spel toevoegen</button>' : '');
   renderDayBar();
 };
 
