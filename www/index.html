@@ -391,11 +391,13 @@ input:focus{outline:none;border-color:var(--gold)}
 <dialog id="scoreDlg">
   <form id="scoreForm" novalidate>
     <h2 id="scoreTitle">Score toevoegen</h2>
+    <div id="sFull">
     <label for="sgame">Spel</label>
     <select id="sgame"></select>
     <label for="stext">Gedeelde uitslag</label>
     <textarea id="stext" rows="4" placeholder="Tik in het spel op Delen en plak de uitslag hier"></textarea>
     <button class="btn" type="button" id="paste">Plakken</button>
+    </div>
     <label for="sval">Score</label>
     <input id="sval" inputmode="decimal" autocomplete="off" placeholder="Wordt herkend uit de uitslag">
     <p class="err" id="scoreErr"></p>

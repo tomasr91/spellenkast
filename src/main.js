@@ -654,7 +654,7 @@ let scorePast = null; // { g, day } als je een score van een eerdere dag toevoeg
 const resetDel = () => { const d = $('scoreDel'); d.classList.remove('sure'); d.textContent = 'Verwijderen'; };
 const openScoreEdit = (g, row) => {
   if (!g || !row) return;
-  scoreEdit = { g, day: row.day }; scorePast = null;
+  scoreEdit = { g, day: row.day }; scorePast = null; $('sFull').hidden = false; sval.placeholder = 'Wordt herkend uit de uitslag';
   sgame.innerHTML = games.map((x, i) => `<option value="${i}">${esc(x.name)}</option>`).join('');
   sgame.value = String(games.indexOf(g)); sgame.disabled = true;
   stext.value = row.result || ''; sval.value = String(Number(row.score)); scoreErr.textContent = '';
@@ -664,7 +664,7 @@ const openScoreEdit = (g, row) => {
 };
 const openScore = (g, shared) => {
   const go = () => {
-    scoreEdit = null; scorePast = null; sgame.disabled = false;
+    scoreEdit = null; scorePast = null; sgame.disabled = false; $('sFull').hidden = false; sval.placeholder = 'Wordt herkend uit de uitslag';
     $('scoreTitle').textContent = 'Score toevoegen'; $('paste').hidden = false; $('scoreDel').hidden = true;
     sgame.innerHTML = games.map((x, i) => `<option value="${i}">${esc(x.name)}</option>`).join('');
     if (g) sgame.value = String(games.indexOf(g));
@@ -674,8 +674,7 @@ const openScore = (g, shared) => {
   };
   if (!getProfile()) openSetup(go); else go();
 };
-// Score toevoegen voor een eerdere dag: spel en dag liggen vast, niet automatisch plakken
-// (op het klembord staat meestal de uitslag van vandaag).
+// Score toevoegen voor een eerdere dag: spel en dag liggen vast (staan in de titel), alleen het getal invullen.
 const openScorePast = (g, day) => {
   if (!g) return;
   scoreEdit = null; scorePast = { g, day };
@@ -683,9 +682,10 @@ const openScorePast = (g, day) => {
   sgame.value = String(games.indexOf(g)); sgame.disabled = true;
   const label = new Date(day + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
   $('scoreTitle').textContent = `${g.name} · ${label}`;
-  $('paste').hidden = false; $('scoreDel').hidden = true;
-  stext.value = ''; sval.value = ''; scoreErr.textContent = '';
+  $('sFull').hidden = true; $('scoreDel').hidden = true;
+  stext.value = ''; sval.value = ''; sval.placeholder = 'Je score'; scoreErr.textContent = '';
   scoreDlg.showModal();
+  sval.focus();
 };
 const fillFromText = () => {
   const k = scoreEdit || scorePast ? null : detectGame(stext.value);
@@ -724,7 +724,7 @@ scoreForm.addEventListener('submit', async (e) => {
   const raw = sval.value.trim();
   const score = raw === '' ? null : Number(raw.replace(/\./g, '').replace(',', '.'));
   if (raw !== '' && !Number.isFinite(score)) { scoreErr.textContent = 'De score moet een getal zijn.'; return; }
-  if (score === null && !stext.value.trim()) { scoreErr.textContent = 'Plak je uitslag of vul een score in.'; return; }
+  if (score === null && (scorePast || !stext.value.trim())) { scoreErr.textContent = scorePast ? 'Vul je score in.' : 'Plak je uitslag of vul een score in.'; return; }
   const btn = $('scoreSave'); btn.disabled = true; btn.textContent = 'Opslaan…';
   try {
     const editing0 = scoreEdit, past0 = scorePast;
