@@ -84,7 +84,7 @@ const card = (g, i) => {
   return `<div class="card" role="button" tabindex="0" data-idx="${i}" aria-label="Speel ${esc(g.name)}">`
     + `<button class="del" type="button" data-del="${i}" aria-label="Verwijder ${esc(g.name)}">×</button>`
     + `<div class="art" style="--pbg:${bg}">${img}</div>`
-    + `<div class="info"><span class="name">${g.isNew ? '<span class="newtag">Nieuw</span>' : ''}${esc(g.name)}${g.isNew && g.addedBy ? `<span class="newby">van ${esc(g.addedBy)}</span>` : ''}</span>${cardStats(g)}${myScoreBtn(g, i)}</div>`
+    + `<div class="info"><span class="name">${g.isNew ? '<span class="newtag">Nieuw</span>' : ''}${esc(g.name)}${g.isNew && g.addedBy ? `<span class="newby">van ${esc(g.addedBy)}</span>` : ''}</span>${canAddPast() && myScoreBtn(g, i) ? `<div class="side">${cardStats(g)}${myScoreBtn(g, i)}</div>` : cardStats(g) + myScoreBtn(g, i)}</div>`
     + `<span class="grip" data-grip aria-label="Versleep ${esc(g.name)}">${GRIP}</span></div>`;
 };
 // In Bewerken: knop om je eigen score van vandaag aan te passen
