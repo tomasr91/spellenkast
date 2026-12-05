@@ -1005,13 +1005,6 @@ const showUpdate = async () => {
 };
 $('appVersion').textContent = 'Quickplay ' + versionLabel();
 
-// Website (laptop): uitslag plakken bovenin, geen herinneringen
-if (!Capacitor.isNativePlatform() && !isDemo) {
-  $('webPaste').hidden = false;
-  $('webPaste').addEventListener('click', () => openScore(null));
-  $('remRow').hidden = true;
-}
-
 updateBell();
 refreshGameMax();
 refreshHome();

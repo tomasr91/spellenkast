@@ -10,7 +10,7 @@ const CHECK_EVERY = 3 * 3600 * 1000; // hoogstens eens per 3 uur kijken
 export const DOWNLOAD_URL = `https://github.com/${REPO}/releases/download/laatste/gamehub.apk`;
 
 export const appBuild = typeof APP_BUILD !== 'undefined' ? APP_BUILD : 'dev';
-export const versionLabel = () => (appBuild === 'dev' ? 'ontwikkelversie' : appBuild === 'web' ? 'webversie' : `build ${appBuild}`);
+export const versionLabel = () => (appBuild === 'dev' ? 'ontwikkelversie' : `build ${appBuild}`);
 
 // Geeft het buildnummer van een nieuwere versie terug, of null.
 export async function checkForUpdate() {
