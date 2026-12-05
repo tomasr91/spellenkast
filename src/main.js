@@ -683,7 +683,7 @@ const openScorePast = (g, day) => {
   const label = new Date(day + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
   $('scoreTitle').textContent = `${g.name} · ${label}`;
   $('sFull').hidden = true; $('scoreDel').hidden = true;
-  stext.value = ''; sval.value = ''; sval.placeholder = 'Je score'; scoreErr.textContent = '';
+  stext.value = ''; sval.value = ''; sval.placeholder = ''; scoreErr.textContent = '';
   scoreDlg.showModal();
   sval.focus();
 };
