@@ -104,19 +104,24 @@ const demoTop = (group) => {
   return Object.values(by).flatMap((list) => list.slice(0, 5).map(({ game, player, score, day }, i) => ({ game, player, score, day, rank: i + 1 })));
 };
 
-export async function saveScore({ group, player, game, day, score, result }) {
+// onlyNew: alleen toevoegen, nooit een bestaande score overschrijven (scores van een eerdere dag).
+// Geeft false terug als er al een score stond.
+export async function saveScore({ group, player, game, day, score, result, onlyNew = false }) {
   if (IS_DEMO) {
     const i = demoRows.findIndex((r) => r.group_code === group && r.player === player && r.game === game && r.day === day);
+    if (onlyNew && i >= 0) return false;
     const row = { group_code: group, player, game, day, score, result, created_at: new Date().toISOString() };
     if (i >= 0) demoRows[i] = row; else demoRows.push(row);
-    return;
+    return true;
   }
   const res = await fetch(`${SUPABASE_URL}/rest/v1/scores?on_conflict=group_code,player,game,day`, {
     method: 'POST',
-    headers: headers({ Prefer: 'resolution=merge-duplicates,return=minimal' }),
+    headers: headers({ Prefer: `resolution=${onlyNew ? 'ignore' : 'merge'}-duplicates,return=${onlyNew ? 'representation' : 'minimal'}` }),
     body: JSON.stringify({ group_code: group, player, game, day, score, result })
   });
   if (!res.ok) throw new Error(`Opslaan mislukt (${res.status}): ${(await res.text()).slice(0, 200)}`);
+  if (onlyNew) return (await res.json()).length > 0;
+  return true;
 }
 
 // Eigen score van een dag verwijderen.

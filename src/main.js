@@ -89,7 +89,16 @@ const card = (g, i) => {
 };
 // In Bewerken: knop om je eigen score van vandaag aan te passen
 const myToday = (g) => { const p = getProfile(); return p ? todayRows().find((r) => r.player === p.name && r.game === gameKey(g)) : null; };
-const myScoreBtn = (g, i) => { const r = myToday(g); return r ? `<button type="button" class="myscore" data-edit="${i}" aria-label="Jouw score aanpassen">${ICON_PEN}${nf(r.score)}</button>` : ''; };
+const myScoreBtn = (g, i) => {
+  if (canAddPast()) {
+    // eerdere dag (max 7 dagen terug): alleen toevoegen als je dat spel die dag nog niet hebt gedaan
+    const p = getProfile();
+    const mine = p && shownRows().some((r) => r.player === p.name && r.game === gameKey(g));
+    return mine ? '' : `<button type="button" class="addpast" data-add="${i}" aria-label="Score toevoegen voor ${esc(g.name)}">+ Score</button>`;
+  }
+  const r = isToday() ? myToday(g) : null;
+  return r ? `<button type="button" class="myscore" data-edit="${i}" aria-label="Jouw score aanpassen">${ICON_PEN}${nf(r.score)}</button>` : '';
+};
 
 // Max score van een spel: uit de catalogus, of zelf opgegeven bij toevoegen.
 // Max per vast spel komt uit de database (game_max) en wordt bewaard voor offline gebruik;
@@ -116,6 +125,12 @@ const todayRows = () => (home.day === dayStr() ? home.rows : []);
 let shownDay = dayStr();
 const pastRows = {}; // cache per dag
 const isToday = () => shownDay === dayStr();
+const PAST_DAYS = 7;
+const canAddPast = () => {
+  if (isToday() || !getProfile() || (shownDay in pastRows) === false) return false;
+  const min = new Date(); min.setDate(min.getDate() - PAST_DAYS);
+  return shownDay >= dayStr(min);
+};
 const shownRows = () => (isToday() ? todayRows() : (pastRows[shownDay] || []));
 const goDay = async (delta) => {
   const p = getProfile(); if (!p) return;
@@ -390,6 +405,8 @@ grid.addEventListener('pointercancel', endDrag);
 
 grid.addEventListener('click', (e) => {
   if (e.target.closest('[data-grip]')) return;
+  const ad = e.target.closest('[data-add]');
+  if (ad) { e.stopPropagation(); openScorePast(games[+ad.dataset.add], shownDay); return; }
   const ed = e.target.closest('[data-edit]');
   if (ed) { e.stopPropagation(); const g = games[+ed.dataset.edit]; openScoreEdit(g, myToday(g)); return; }
   if (!e.target.closest('[data-del]')) grid.querySelectorAll('.del.sure').forEach((x) => { x.classList.remove('sure'); x.textContent = '×'; });
@@ -633,10 +650,11 @@ document.querySelector('.tabs').addEventListener('click', (e) => {
 $('who').addEventListener('click', () => openSetup());
 
 let scoreEdit = null; // { game, day } als je een bestaande score aanpast
+let scorePast = null; // { g, day } als je een score van een eerdere dag toevoegt
 const resetDel = () => { const d = $('scoreDel'); d.classList.remove('sure'); d.textContent = 'Verwijderen'; };
 const openScoreEdit = (g, row) => {
   if (!g || !row) return;
-  scoreEdit = { g, day: row.day };
+  scoreEdit = { g, day: row.day }; scorePast = null;
   sgame.innerHTML = games.map((x, i) => `<option value="${i}">${esc(x.name)}</option>`).join('');
   sgame.value = String(games.indexOf(g)); sgame.disabled = true;
   stext.value = row.result || ''; sval.value = String(Number(row.score)); scoreErr.textContent = '';
@@ -646,7 +664,7 @@ const openScoreEdit = (g, row) => {
 };
 const openScore = (g, shared) => {
   const go = () => {
-    scoreEdit = null; sgame.disabled = false;
+    scoreEdit = null; scorePast = null; sgame.disabled = false;
     $('scoreTitle').textContent = 'Score toevoegen'; $('paste').hidden = false; $('scoreDel').hidden = true;
     sgame.innerHTML = games.map((x, i) => `<option value="${i}">${esc(x.name)}</option>`).join('');
     if (g) sgame.value = String(games.indexOf(g));
@@ -656,8 +674,21 @@ const openScore = (g, shared) => {
   };
   if (!getProfile()) openSetup(go); else go();
 };
+// Score toevoegen voor een eerdere dag: spel en dag liggen vast, niet automatisch plakken
+// (op het klembord staat meestal de uitslag van vandaag).
+const openScorePast = (g, day) => {
+  if (!g) return;
+  scoreEdit = null; scorePast = { g, day };
+  sgame.innerHTML = games.map((x, i) => `<option value="${i}">${esc(x.name)}</option>`).join('');
+  sgame.value = String(games.indexOf(g)); sgame.disabled = true;
+  const label = new Date(day + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
+  $('scoreTitle').textContent = `${g.name} · ${label}`;
+  $('paste').hidden = false; $('scoreDel').hidden = true;
+  stext.value = ''; sval.value = ''; scoreErr.textContent = '';
+  scoreDlg.showModal();
+};
 const fillFromText = () => {
-  const k = scoreEdit ? null : detectGame(stext.value);
+  const k = scoreEdit || scorePast ? null : detectGame(stext.value);
   if (k) { const i = games.findIndex((g) => gameKey(g) === k); if (i >= 0) sgame.value = String(i); }
   const n = parseScore(stext.value);
   if (n !== null && n !== undefined) sval.value = String(n);
@@ -696,8 +727,16 @@ scoreForm.addEventListener('submit', async (e) => {
   if (score === null && !stext.value.trim()) { scoreErr.textContent = 'Plak je uitslag of vul een score in.'; return; }
   const btn = $('scoreSave'); btn.disabled = true; btn.textContent = 'Opslaan…';
   try {
-    const editing0 = scoreEdit;
-    await saveScore({ group: p.group, player: p.name, game: gameKey(g), day: editing0 ? editing0.day : dayStr(), score, result: stext.value.trim().slice(0, 2000) || null });
+    const editing0 = scoreEdit, past0 = scorePast;
+    const day = editing0 ? editing0.day : past0 ? past0.day : dayStr();
+    const added = await saveScore({ group: p.group, player: p.name, game: gameKey(g), day, score, result: stext.value.trim().slice(0, 2000) || null, onlyNew: !!past0 });
+    if (past0) {
+      if (!added) { scoreErr.textContent = 'Je hebt voor die dag al een score bij dit spel.'; return; }
+      scoreDlg.close();
+      try { pastRows[day] = await loadScores(p.group, day); } catch (x) {}
+      await refreshHome(); // top 5 en dagscores bijwerken; geen confetti voor een oude dag
+      return;
+    }
     scoreDlg.close();
     await refreshHome();
     if (editing0) return; // aangepast vanuit Bewerken: blijf op Spellen
