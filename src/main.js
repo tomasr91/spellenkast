@@ -162,14 +162,11 @@ const cardStats = (g) => {
   if (!p) return '';
   const k = gameKey(g);
   const all = shownRows().filter((r) => r.game === k && r.score !== null && r.score !== undefined);
-  // Score zelf invullen als je dit spel die dag niet hebt gedaan: jouw regel met een +.
-  // Eerdere dag (max 7 dagen terug) altijd; vandaag alleen onder Bewerken (bijv. gespeeld op de laptop).
-  const addToday = isToday() && editing;
-  if ((canAddPast() || addToday) && !shownRows().some((r) => r.player === p.name && r.game === k)) {
+  // Eerdere dag (max 7 dagen terug) en jij hebt dit spel die dag niet gedaan: jouw regel met een + om toe te voegen.
+  // (Vandaag: spel ingedrukt houden, zie hieronder bij de kaarten.)
+  if (canAddPast() && !shownRows().some((r) => r.player === p.name && r.game === k)) {
     const others = all.sort((a, b) => Number(b.score) - Number(a.score)).slice(0, 1);
-    return '<span class="stats">' + others.map((r) => addToday
-      ? `<span class="ts done"><b>${esc(r.player)}</b><i aria-label="gespeeld">${ICON_CHECK}</i></span>` // vandaag: geen spoiler
-      : `<span class="ts"><b>${esc(r.player)}</b><i>${nf(r.score)}</i></span>`).join('')
+    return '<span class="stats">' + others.map((r) => `<span class="ts"><b>${esc(r.player)}</b><i>${nf(r.score)}</i></span>`).join('')
       + `<button type="button" class="ts addrow" data-add="${games.indexOf(g)}" aria-label="Score toevoegen voor ${esc(g.name)}"><b>${esc(p.name)}</b><i>+</i></button></span>`;
   }
   if (!all.length) return '';
@@ -369,6 +366,26 @@ const place = () => {
   const r = el.getBoundingClientRect();
   el.style.transform = `translate(${drag.x - drag.gx - r.left}px, ${drag.y - drag.gy - r.top}px) scale(1.02)`;
 };
+// Vandaag een spel ingedrukt houden dat je nog niet hebt gespeeld: score zelf invullen
+// (bijv. op de laptop gespeeld). Daarna opent de tik het spel niet.
+let press = null, pressFired = false;
+const cancelPress = () => { if (press) { clearTimeout(press.t); press = null; } };
+grid.addEventListener('pointerdown', (e) => {
+  if (editing || !isToday() || !getProfile() || e.button > 0) return;
+  const c = e.target.closest('.card'); if (!c) return;
+  const g = games[+c.dataset.idx]; if (!g || myToday(g)) return;
+  cancelPress();
+  press = { x: e.clientX, y: e.clientY, t: setTimeout(() => {
+    press = null; pressFired = true;
+    if (navigator.vibrate) navigator.vibrate(15);
+    openScorePast(g, dayStr());
+  }, 550) };
+});
+grid.addEventListener('pointermove', (e) => { if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) cancelPress(); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => grid.addEventListener(t, cancelPress));
+window.addEventListener('scroll', cancelPress, { passive: true });
+grid.addEventListener('contextmenu', (e) => { if (e.target.closest('.card') && !editing) e.preventDefault(); });
+
 grid.addEventListener('pointerdown', (e) => {
   const handle = e.target.closest('[data-grip]');
   if (!handle || !editing) return;
@@ -410,6 +427,7 @@ grid.addEventListener('pointerup', endDrag);
 grid.addEventListener('pointercancel', endDrag);
 
 grid.addEventListener('click', (e) => {
+  if (pressFired) { pressFired = false; e.stopPropagation(); return; }
   if (e.target.closest('[data-grip]')) return;
   const ad = e.target.closest('[data-add]');
   if (ad) { e.stopPropagation(); openScorePast(games[+ad.dataset.add], shownDay); return; }
@@ -686,7 +704,7 @@ const openScorePast = (g, day) => {
   scoreEdit = null; scorePast = { g, day };
   sgame.innerHTML = games.map((x, i) => `<option value="${i}">${esc(x.name)}</option>`).join('');
   sgame.value = String(games.indexOf(g)); sgame.disabled = true;
-  const label = new Date(day + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
+  const label = day === dayStr() ? 'vandaag' : new Date(day + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
   $('scoreTitle').textContent = `${g.name} · ${label}`;
   $('sFull').hidden = true; $('scoreDel').hidden = true;
   stext.value = ''; sval.value = ''; sval.placeholder = ''; scoreErr.textContent = '';

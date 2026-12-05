@@ -34,7 +34,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 
 /* Kaarten: één stijl voor alle spellen */
 .list{display:grid;gap:12px;padding-bottom:calc(96px + var(--sab));grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
-.card{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:8px;box-shadow:0 1px 2px rgba(0,0,0,.04);cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .14s ease,border-color .14s ease}
+.card{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:8px;box-shadow:0 1px 2px rgba(0,0,0,.04);cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .14s ease,border-color .14s ease}
 @media(hover:hover){.card:hover{border-color:#d8ccb8}}
 .card:active{transform:scale(.985)}
 .art{position:relative;aspect-ratio:1.6;border-radius:11px;background:var(--pbg);overflow:hidden;display:grid;place-items:center}
@@ -66,7 +66,6 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .editing .del{display:flex}
 .del.sure{width:auto;border-radius:999px;padding:0 12px;background:#d6284a;border-color:#d6284a;color:#fff;font-size:13px;height:32px;white-space:nowrap;z-index:5}
 .editing .stats{display:none}
-.editing .stats:has(.addrow){display:flex;width:100%;max-width:160px}
 .editing .del{box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .editing .card{cursor:default}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
