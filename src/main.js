@@ -120,12 +120,8 @@ const todayRows = () => (home.day === dayStr() ? home.rows : []);
 let shownDay = dayStr();
 const pastRows = {}; // cache per dag
 const isToday = () => shownDay === dayStr();
-const PAST_DAYS = 7;
-const canAddPast = () => {
-  if (isToday() || !getProfile() || (shownDay in pastRows) === false) return false;
-  const min = new Date(); min.setDate(min.getDate() - PAST_DAYS);
-  return shownDay >= dayStr(min);
-};
+// Eerdere dag (zonder grens): pas als de scores van die dag geladen zijn
+const canAddPast = () => !isToday() && !!getProfile() && shownDay in pastRows;
 const shownRows = () => (isToday() ? todayRows() : (pastRows[shownDay] || []));
 const goDay = async (delta) => {
   const p = getProfile(); if (!p) return;
@@ -162,13 +158,6 @@ const cardStats = (g) => {
   if (!p) return '';
   const k = gameKey(g);
   const all = shownRows().filter((r) => r.game === k && r.score !== null && r.score !== undefined);
-  // Eerdere dag (max 7 dagen terug) en jij hebt dit spel die dag niet gedaan: jouw regel met een + om toe te voegen.
-  // (Vandaag: spel ingedrukt houden, zie hieronder bij de kaarten.)
-  if (canAddPast() && !shownRows().some((r) => r.player === p.name && r.game === k)) {
-    const others = all.sort((a, b) => Number(b.score) - Number(a.score)).slice(0, 1);
-    return '<span class="stats">' + others.map((r) => `<span class="ts"><b>${esc(r.player)}</b><i>${nf(r.score)}</i></span>`).join('')
-      + `<button type="button" class="ts addrow" data-add="${games.indexOf(g)}" aria-label="Score toevoegen voor ${esc(g.name)}"><b>${esc(p.name)}</b><i>+</i></button></span>`;
-  }
   if (!all.length) return '';
   if (isToday() && !iPlayed(k)) {
     // nog niet zelf gespeeld: alleen wie al gespeeld heeft, zonder score
@@ -366,19 +355,22 @@ const place = () => {
   const r = el.getBoundingClientRect();
   el.style.transform = `translate(${drag.x - drag.gx - r.left}px, ${drag.y - drag.gy - r.top}px) scale(1.02)`;
 };
-// Vandaag een spel ingedrukt houden dat je nog niet hebt gespeeld: score zelf invullen
-// (bijv. op de laptop gespeeld). Daarna opent de tik het spel niet.
+// Spel ingedrukt houden dat je op de getoonde dag niet hebt gespeeld: score zelf invullen
+// (vandaag of een eerdere dag). Daarna opent de tik het spel niet.
 let press = null, pressFired = false;
 const cancelPress = () => { if (press) { clearTimeout(press.t); press = null; } };
 grid.addEventListener('pointerdown', (e) => {
-  if (editing || !isToday() || !getProfile() || e.button > 0) return;
+  const p = getProfile();
+  if (editing || !p || e.button > 0 || !(isToday() || canAddPast())) return;
   const c = e.target.closest('.card'); if (!c) return;
-  const g = games[+c.dataset.idx]; if (!g || myToday(g)) return;
+  const g = games[+c.dataset.idx]; if (!g) return;
+  if (shownRows().some((r) => r.player === p.name && r.game === gameKey(g))) return;
+  const day = shownDay;
   cancelPress();
   press = { x: e.clientX, y: e.clientY, t: setTimeout(() => {
     press = null; pressFired = true;
     if (navigator.vibrate) navigator.vibrate(15);
-    openScorePast(g, dayStr());
+    openScorePast(g, day);
   }, 550) };
 });
 grid.addEventListener('pointermove', (e) => { if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) cancelPress(); });
@@ -429,8 +421,6 @@ grid.addEventListener('pointercancel', endDrag);
 grid.addEventListener('click', (e) => {
   if (pressFired) { pressFired = false; e.stopPropagation(); return; }
   if (e.target.closest('[data-grip]')) return;
-  const ad = e.target.closest('[data-add]');
-  if (ad) { e.stopPropagation(); openScorePast(games[+ad.dataset.add], shownDay); return; }
   const ed = e.target.closest('[data-edit]');
   if (ed) { e.stopPropagation(); const g = games[+ed.dataset.edit]; openScoreEdit(g, myToday(g)); return; }
   if (!e.target.closest('[data-del]')) grid.querySelectorAll('.del.sure').forEach((x) => { x.classList.remove('sure'); x.textContent = '×'; });
