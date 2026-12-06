@@ -238,7 +238,9 @@ const GAMES = [
   // "Krillion #133 🦐" en op een volgende regel "355"
   { key: 'krillion.io', name: /krillion/i, score: /krillion\s*#\d+[^\n]*\n\s*(?:\n\s*)*([\d.,]+)\s*(?:\n|$)/i },
   // "⬜🟨🟩🟨🟩 2,636 / 5,000"
-  { key: 'guessdash.com/extraplot', name: /extraplot/i, score: /([\d.,]+)\s*\/\s*5[.,]?000/ }
+  { key: 'guessdash.com/extraplot', name: /extraplot/i, score: /([\d.,]+)\s*\/\s*5[.,]?000/ },
+  // "Crowdict · Frozen Peak" en daaronder "1,900 points"
+  { key: 'crowdict.com', name: /crowdict/i, score: /([\d.,]+)\s*points/i }
 ];
 
 // Welk spel hoort bij deze uitslag? Geeft de sleutel terug, of null.

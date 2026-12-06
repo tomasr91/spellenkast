@@ -681,8 +681,8 @@ const openScore = (g, shared) => {
   const go = () => {
     scoreEdit = null; scorePast = null; sgame.disabled = false; $('sFull').hidden = false; sval.placeholder = 'Wordt herkend uit de uitslag';
     $('scoreTitle').textContent = 'Score toevoegen'; $('paste').hidden = false; $('scoreDel').hidden = true;
-    sgame.innerHTML = games.map((x, i) => `<option value="${i}">${esc(x.name)}</option>`).join('');
-    if (g) sgame.value = String(games.indexOf(g));
+    sgame.innerHTML = '<option value="" disabled>Kies het spel</option>' + games.map((x, i) => `<option value="${i}">${esc(x.name)}</option>`).join('');
+    sgame.value = g ? String(games.indexOf(g)) : '';
     stext.value = ''; sval.value = ''; scoreErr.textContent = '';
     if (!scoreDlg.open) scoreDlg.showModal();
     if (shared) { stext.value = shared.trim(); fillFromText(); } else tryPaste(true);
@@ -703,9 +703,18 @@ const openScorePast = (g, day, row) => {
   scoreDlg.showModal();
   sval.focus();
 };
+// Spel herkennen: bekende uitslagen, anders de naam of het webadres van een spel uit je lijst in de tekst.
+const findGameIn = (text) => {
+  const k = detectGame(text);
+  let i = k ? games.findIndex((g) => gameKey(g) === k) : -1;
+  if (i < 0) {
+    const t = String(text || '').toLowerCase();
+    i = games.findIndex((g) => { const h = (hostOf(g.url) || '').replace(/^www\./, ''); return (h && t.includes(h)) || (g.name.length > 3 && t.includes(g.name.toLowerCase())); });
+  }
+  return i;
+};
 const fillFromText = () => {
-  const k = scoreEdit || scorePast ? null : detectGame(stext.value);
-  if (k) { const i = games.findIndex((g) => gameKey(g) === k); if (i >= 0) sgame.value = String(i); }
+  if (!(scoreEdit || scorePast)) { const i = findGameIn(stext.value); if (i >= 0) sgame.value = String(i); }
   const n = parseScore(stext.value);
   if (n !== null && n !== undefined) sval.value = String(n);
 };
@@ -737,6 +746,7 @@ $('scoreDel').addEventListener('click', async () => {
 });
 scoreForm.addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (sgame.value === '') { scoreErr.textContent = 'Welk spel is dit? Kies het spel.'; return; }
   const p = getProfile(), g = games[+sgame.value];
   if (!p || !g) return;
   const raw = sval.value.trim();
