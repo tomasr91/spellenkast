@@ -21,12 +21,16 @@ public class MainActivity extends BridgeActivity {
 
     private void handleShare(Intent intent) {
         if (intent == null) return;
-        if (Intent.ACTION_SEND.equals(intent.getAction()) && "text/plain".equals(intent.getType())) {
+        String type = intent.getType();
+        if (Intent.ACTION_SEND.equals(intent.getAction()) && type != null
+                && (type.equals("text/plain") || type.startsWith("image/"))) {
+            boolean image = type.startsWith("image/");
             String text = intent.getStringExtra(Intent.EXTRA_TEXT);
             String subject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
             if (text == null) text = subject;
             else if (subject != null && !text.contains(subject)) text = subject + "\n" + text;
-            ShareReceiverPlugin.receive(text);
+            // Bij een plaatje kan de tekst ontbreken; dan opent het venster leeg
+            ShareReceiverPlugin.receive(text == null ? "" : text, image);
             // Niet nog een keer verwerken bij draaien van het scherm e.d.
             intent.setAction(Intent.ACTION_MAIN);
         }

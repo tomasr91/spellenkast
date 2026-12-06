@@ -669,7 +669,7 @@ let scorePast = null; // { g, day } als je een score van een eerdere dag toevoeg
 const resetDel = () => { const d = $('scoreDel'); d.classList.remove('sure'); d.textContent = 'Verwijderen'; };
 const openScoreEdit = (g, row) => {
   if (!g || !row) return;
-  scoreEdit = { g, day: row.day, typed: !!row.typed }; scorePast = null; $('sFull').hidden = false; sval.placeholder = 'Wordt herkend uit de uitslag';
+  scoreEdit = { g, day: row.day, typed: !!row.typed }; scorePast = null; scoreFromImage = false; $('sFull').hidden = false; $('sText').hidden = false; sval.placeholder = 'Wordt herkend uit de uitslag';
   sgame.innerHTML = games.map((x, i) => `<option value="${i}">${esc(x.name)}</option>`).join('');
   sgame.value = String(games.indexOf(g)); sgame.disabled = true;
   stext.value = row.result || ''; sval.value = String(Number(row.score)); scoreErr.textContent = '';
@@ -677,15 +677,23 @@ const openScoreEdit = (g, row) => {
   $('paste').hidden = true; $('scoreDel').hidden = false; resetDel();
   scoreDlg.showModal();
 };
-const openScore = (g, shared) => {
+// imageText: gedeeld plaatje met eventueel tekst/link erbij → alleen het spel herkennen, score zelf typen
+let scoreFromImage = false;
+const openScore = (g, shared, imageText) => {
   const go = () => {
-    scoreEdit = null; scorePast = null; sgame.disabled = false; $('sFull').hidden = false; sval.placeholder = 'Wordt herkend uit de uitslag';
+    scoreEdit = null; scorePast = null; sgame.disabled = false; $('sFull').hidden = false; $('sText').hidden = false; sval.placeholder = 'Wordt herkend uit de uitslag';
     $('scoreTitle').textContent = 'Score toevoegen'; $('paste').hidden = false; $('scoreDel').hidden = true;
     sgame.innerHTML = '<option value="" disabled>Kies het spel</option>' + games.map((x, i) => `<option value="${i}">${esc(x.name)}</option>`).join('');
     sgame.value = g ? String(games.indexOf(g)) : '';
     stext.value = ''; sval.value = ''; scoreErr.textContent = '';
     if (!scoreDlg.open) scoreDlg.showModal();
-    if (shared) { stext.value = shared.trim(); fillFromText(); } else tryPaste(true);
+    scoreFromImage = imageText !== undefined;
+    if (scoreFromImage) {
+      $('sText').hidden = true; // geen uitslagtekst: alleen spel kiezen en score typen
+      const i = findGameIn(imageText); if (i >= 0) sgame.value = String(i);
+      stext.value = imageText.trim(); sval.placeholder = '';
+      setTimeout(() => sval.focus(), 50);
+    } else if (shared) { stext.value = shared.trim(); fillFromText(); } else tryPaste(true);
   };
   if (!getProfile()) openSetup(go); else go();
 };
@@ -693,7 +701,7 @@ const openScore = (g, shared) => {
 // row: een eerder zelf ingetypte score van die dag → aanpassen (of verwijderen)
 const openScorePast = (g, day, row) => {
   if (!g) return;
-  scoreEdit = null; scorePast = { g, day, row: row || null };
+  scoreEdit = null; scorePast = { g, day, row: row || null }; scoreFromImage = false; $('sText').hidden = false;
   sgame.innerHTML = games.map((x, i) => `<option value="${i}">${esc(x.name)}</option>`).join('');
   sgame.value = String(games.indexOf(g)); sgame.disabled = true;
   const label = day === dayStr() ? 'vandaag' : new Date(day + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -757,7 +765,7 @@ scoreForm.addEventListener('submit', async (e) => {
   try {
     const editing0 = scoreEdit, past0 = scorePast;
     const day = editing0 ? editing0.day : past0 ? past0.day : dayStr();
-    const added = await saveScore({ group: p.group, player: p.name, game: gameKey(g), day, score, result: stext.value.trim().slice(0, 2000) || null, onlyNew: !!past0 && !past0.row, typed: !!past0 || !!(editing0 && editing0.typed) });
+    const added = await saveScore({ group: p.group, player: p.name, game: gameKey(g), day, score, result: stext.value.trim().slice(0, 2000) || null, onlyNew: !!past0 && !past0.row, typed: !!past0 || scoreFromImage || !!(editing0 && editing0.typed) });
     if (past0) {
       if (!added) { scoreErr.textContent = 'Je hebt voor die dag al een score bij dit spel.'; return; }
       scoreDlg.close();
@@ -832,17 +840,21 @@ $('toastX').addEventListener('click', hideToast);
 if (Capacitor.isNativePlatform()) {
   const ShareReceiver = registerPlugin('ShareReceiver');
   let lastShared = '', lastAt = 0;
-  const onShared = (text) => {
-    if (!text || !text.trim()) return;
-    if (text === lastShared && Date.now() - lastAt < 5000) return; // niet dubbel
-    lastShared = text; lastAt = Date.now();
+  // image: er is een plaatje gedeeld (bijv. scorekaart). Spel herkennen aan de meegestuurde tekst/link,
+  // de score typ je zelf (uit een plaatje lezen kan niet).
+  const onShared = (text, image) => {
+    text = text || '';
+    if (!image && !text.trim()) return;
+    const key = (image ? 'img:' : '') + text;
+    if (key === lastShared && Date.now() - lastAt < 5000) return; // niet dubbel
+    lastShared = key; lastAt = Date.now();
     hideToast();
     if (setupDlg.open) setupDlg.close();
-    openScore(null, text);
+    if (image) openScore(null, null, text); else openScore(null, text);
   };
   try {
-    ShareReceiver.addListener('shared', (d) => onShared(d && d.text));
-    ShareReceiver.getShared().then((r) => onShared(r && r.text)).catch(() => {});
+    ShareReceiver.addListener('shared', (d) => d && onShared(d.text, d.image));
+    ShareReceiver.getShared().then((r) => r && (r.text || r.image) && onShared(r.text, r.image)).catch(() => {});
   } catch (e) {}
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { shownDay = dayStr(); refreshHome(); showUpdate(); } });

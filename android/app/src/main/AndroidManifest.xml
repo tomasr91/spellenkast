@@ -29,6 +29,13 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
 
+            <!-- Ook bij een gedeeld plaatje (bijv. scorekaart van Crowdict): venster openen, score zelf typen -->
+            <intent-filter android:label="Score in Quickplay">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+
         </activity>
 
         <provider
