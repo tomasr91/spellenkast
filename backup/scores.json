@@ -8,7 +8,8 @@
   "score": 4147,
   "result": "Chainle #100 · 4,147 🔗\nBeat 92% of players\n🟩🟨🟧🟩🟩\nhttps://chainle.io",
   "created_at": "2026-11-27T06:22:07.31886+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
  },
  {
   "id": 56,
@@ -19,7 +20,8 @@
   "score": 3320,
   "result": "Chainle #101 · 3,320 🔗\nBeat 74% of players\n🟧🟧🟨🟨🟩\nhttps://chainle.io",
   "created_at": "2026-11-28T07:41:50.270428+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
  },
  {
   "id": 77,
@@ -30,7 +32,8 @@
   "score": 2811,
   "result": "Chainle #102 · 2,811 🔗\nBeat 50% of players\n🟧🟨🟨🟧🟧\nhttps://chainle.io",
   "created_at": "2026-11-29T09:12:19.319834+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
  },
  {
   "id": 84,
@@ -41,7 +44,92 @@
   "score": 3141,
   "result": "Chainle #103 · 3,141 🔗\nBeat 56% of players\n🟩🟧🟧🟨🟧\nhttps://chainle.io",
   "created_at": "2026-11-30T10:55:09.246783+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 88,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "chainle.io",
+  "day": "2026-12-01",
+  "score": 4300,
+  "result": "Chainle #104 · 4,300 🔗\nBeat 95% of players\n🟨🟩🟨🟨🟩\nhttps://chainle.io",
+  "created_at": "2026-12-01T06:12:38.441643+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 97,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "chainle.io",
+  "day": "2026-12-02",
+  "score": 2886,
+  "result": "Chainle #105 · 2,886 🔗\nBeat 12% of players\n🟧🟧🟩🟧🟧\nhttps://chainle.io",
+  "created_at": "2026-12-02T06:34:23.752088+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 108,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "chainle.io",
+  "day": "2026-12-03",
+  "score": 4441,
+  "result": "Chainle #106 · 4,441 🔗\nBeat 86% of players\n🟩🟨🟩🟨🟩\nhttps://chainle.io",
+  "created_at": "2026-12-03T13:52:54.626507+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 120,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "chainle.io",
+  "day": "2026-12-04",
+  "score": 3508,
+  "result": null,
+  "created_at": "2026-12-05T16:46:53.629238+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 125,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "chainle.io",
+  "day": "2026-12-05",
+  "score": 2881,
+  "result": "Chainle #108 · 2,881 🔗\nBeat 4% of players\n🟩🟥🟨🟧🟧\nhttps://chainle.io",
+  "created_at": "2026-12-05T18:30:38.771737+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 128,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "chainle.io",
+  "day": "2026-12-06",
+  "score": 2562,
+  "result": "Chainle #109 · 2,562 🔗\nBeat 23% of players\n🟧🟥🟧🟨🟨\nhttps://chainle.io",
+  "created_at": "2026-12-06T09:03:39.902338+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 144,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "chainle.io",
+  "day": "2026-12-07",
+  "score": 3229,
+  "result": "Chainle #110 · 3,229 🔗\nBeat 82% of players\n🟧🟨🟥🟩🟨\nhttps://chainle.io",
+  "created_at": "2026-12-07T08:12:16.000708+00:00",
+  "manual": false,
+  "typed": false
  },
  {
   "id": 32,
@@ -52,7 +140,8 @@
   "score": 395,
   "result": "Handmatig toegevoegd",
   "created_at": "2026-11-27T10:31:24.901278+00:00",
-  "manual": true
+  "manual": true,
+  "typed": false
  },
  {
   "id": 4,
@@ -63,7 +152,8 @@
   "score": 165,
   "result": "165",
   "created_at": "2026-11-27T06:09:54.339987+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
  },
  {
   "id": 58,
@@ -74,7 +164,8 @@
   "score": 155,
   "result": "Farflung #55 · 155/500 km\nMiss · Uncommon · Farflung · Miss · Miss\nhttps://farflung.game/s/mp8b4q?e=55",
   "created_at": "2026-11-28T07:52:36.679062+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
  },
  {
   "id": 73,
@@ -85,7 +176,8 @@
   "score": 225,
   "result": "Farflung #56 · 225/500 km\nCommon · Elusive · Miss · Miss · Farflung\nhttps://farflung.game/s/95hxfc?e=56",
   "created_at": "2026-11-29T06:48:57.826562+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
  },
  {
   "id": 79,
@@ -96,7 +188,92 @@
   "score": 325,
   "result": "Farflung #57 · 325/500 km\nElusive · Elusive · Miss · Rare · Elusive\nhttps://farflung.game/s/r5fd5z?e=57",
   "created_at": "2026-11-30T06:32:33.665339+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 87,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "farflung.game",
+  "day": "2026-12-01",
+  "score": 225,
+  "result": "Farflung #58 · 225/500 km\nElusive · Rare · Rare · Miss · Miss\nhttps://farflung.game/s/vrdct2?e=58",
+  "created_at": "2026-12-01T05:37:21.754622+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 102,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "farflung.game",
+  "day": "2026-12-02",
+  "score": 410,
+  "result": "Farflung #59 · 410/500 km\nElusive · Rare · Elusive · Elusive · Elusive\nhttps://farflung.game/s/bqj33z?e=59",
+  "created_at": "2026-12-02T20:31:18.126201+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 110,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "farflung.game",
+  "day": "2026-12-03",
+  "score": 310,
+  "result": "Farflung #60 · 310/500 km\nMiss · Elusive · Rare · Rare · Elusive\nhttps://farflung.game/s/9rbgp3?e=60",
+  "created_at": "2026-12-03T21:12:13.363562+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 123,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "farflung.game",
+  "day": "2026-12-04",
+  "score": 305,
+  "result": null,
+  "created_at": "2026-12-05T18:26:36.368113+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 122,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "farflung.game",
+  "day": "2026-12-05",
+  "score": 225,
+  "result": "Farflung #62 · 225/500 km*\nRare · Miss · Miss · Rare · Elusive\nhttps://farflung.game/s/szqn6v?e=62&w=4",
+  "created_at": "2026-12-05T18:26:16.56928+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 137,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "farflung.game",
+  "day": "2026-12-06",
+  "score": 210,
+  "result": "Farflung #63 · 210/500 km\nRare · Miss · Miss · Farflung · Common\nhttps://farflung.game/s/58bt7n?e=63",
+  "created_at": "2026-12-06T18:31:48.545667+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 145,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "farflung.game",
+  "day": "2026-12-07",
+  "score": 170,
+  "result": "Farflung #64 · 170/500 km\nElusive · Elusive · Miss · Miss · Miss\nhttps://farflung.game/s/7wns8t?e=64",
+  "created_at": "2026-12-07T08:15:17.324409+00:00",
+  "manual": false,
+  "typed": false
  },
  {
   "id": 7,
@@ -107,7 +284,8 @@
   "score": 1852,
   "result": "Extraplot · Nov 27, 2026\n🟨🟧🟨⬜🟩 1,852 / 5,000\n\nCan you beat 1,852?\nhttps://guessdash.com/extraplot?c=37t8jc",
   "created_at": "2026-11-27T06:23:30.150566+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
  },
  {
   "id": 55,
@@ -118,7 +296,8 @@
   "score": 2170,
   "result": "Extraplot · Nov 28, 2026\n🟨🟨🟩⬜🟨 2,170 / 5,000\n\nCan you beat 2,170?\nhttps://guessdash.com/extraplot?c=79ezub",
   "created_at": "2026-11-28T07:35:01.671847+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
  },
  {
   "id": 78,
@@ -129,7 +308,8 @@
   "score": 1376,
   "result": "Extraplot · Nov 29, 2026\n⬜🟧🟩⬜🟨 1,376 / 5,000\n3 days of Extraplot in a row.\n\nCan you beat 1,376?\nhttps://guessdash.com/extraplot?c=ao67to",
   "created_at": "2026-11-29T09:13:55.900599+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
  },
  {
   "id": 80,
@@ -140,7 +320,92 @@
   "score": 2375,
   "result": "Extraplot · Nov 30, 2026\n🟩⬜🟩⬜🟨 2,375 / 5,000\nI beat 74% of players.\n\nCan you beat 2,375?\nhttps://guessdash.com/extraplot?c=fn4295",
   "created_at": "2026-11-30T06:35:13.047018+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 92,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "guessdash.com/extraplot",
+  "day": "2026-12-01",
+  "score": 2868,
+  "result": "Extraplot · Dec 1, 2026\n⬜🟩🟩🟩🟩 2,868 / 5,000\nI beat 86% of players.\n\nCan you beat 2,868?\nhttps://guessdash.com/extraplot?c=k9taiv",
+  "created_at": "2026-12-01T11:44:55.17774+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 95,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "guessdash.com/extraplot",
+  "day": "2026-12-02",
+  "score": 1545,
+  "result": "Extraplot · Dec 2, 2026\n⬜🟧🟨🟨⬜ 1,545 / 5,000\n6 days of Extraplot in a row.\n\nCan you beat 1,545?\nhttps://guessdash.com/extraplot?c=usb9nw",
+  "created_at": "2026-12-02T06:04:53.392413+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 103,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "guessdash.com/extraplot",
+  "day": "2026-12-03",
+  "score": 2127,
+  "result": "Extraplot · Dec 3, 2026\n🟩⬜🟩⬜🟧 2,127 / 5,000\n7 days of Extraplot in a row.\n\nCan you beat 2,127?\nhttps://guessdash.com/extraplot?c=qqiiha",
+  "created_at": "2026-12-03T06:54:07.188167+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 111,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "guessdash.com/extraplot",
+  "day": "2026-12-04",
+  "score": 1690,
+  "result": "Extraplot · Dec 4, 2026\n⬜🟩🟩🟧⬜ 1,690 / 5,000\n8 days of Extraplot in a row.\n\nCan you beat 1,690?\nhttps://guessdash.com/extraplot?c=iwqzmx",
+  "created_at": "2026-12-04T06:36:15.226467+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 126,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "guessdash.com/extraplot",
+  "day": "2026-12-05",
+  "score": 2382,
+  "result": "Extraplot · Dec 5, 2026\n🟩🟩🟨🟧⬜ 2,382 / 5,000\nI beat 83% of players.\n\nCan you beat 2,382?\nhttps://guessdash.com/extraplot?c=ntcuvn",
+  "created_at": "2026-12-05T18:32:15.309501+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 129,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "guessdash.com/extraplot",
+  "day": "2026-12-06",
+  "score": 2780,
+  "result": "Extraplot · Dec 6, 2026\n🟩🟩⬜🟩🟩 2,780 / 5,000\nI beat 88% of players.\n\nCan you beat 2,780?\nhttps://guessdash.com/extraplot?c=jgkmmq",
+  "created_at": "2026-12-06T09:06:00.220723+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 140,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "guessdash.com/extraplot",
+  "day": "2026-12-07",
+  "score": 1685,
+  "result": "Extraplot · Dec 7, 2026\n🟩⬜🟩⬜⬜ 1,685 / 5,000\n11 days of Extraplot in a row.\n\nCan you beat 1,685?\nhttps://guessdash.com/extraplot?c=oblh8u",
+  "created_at": "2026-12-07T06:31:54.246222+00:00",
+  "manual": false,
+  "typed": false
  },
  {
   "id": 31,
@@ -151,7 +416,8 @@
   "score": 430,
   "result": "Handmatig toegevoegd",
   "created_at": "2026-11-27T10:31:24.901278+00:00",
-  "manual": true
+  "manual": true,
+  "typed": false
  },
  {
   "id": 5,
@@ -162,7 +428,8 @@
   "score": 305,
   "result": "Krillion #135 🦐\n305\n\n🦑🫧🦑🐟🏮⬛🦑",
   "created_at": "2026-11-27T06:17:58.329398+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
  },
  {
   "id": 57,
@@ -173,7 +440,8 @@
   "score": 215,
   "result": "Krillion #136 🦐\n215\n\n🦑🏮⬛⬛⬛🦑🫧",
   "created_at": "2026-11-28T07:49:00.38252+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
  },
  {
   "id": 74,
@@ -184,7 +452,104 @@
   "score": 340,
   "result": "Krillion #137 🦐\n340\n\n🦑🫧🦑🐟🦑🦑🦑",
   "created_at": "2026-11-29T06:54:54.912841+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 85,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "krillion.io",
+  "day": "2026-11-30",
+  "score": 360,
+  "result": "Krillion #138 🦐\n360\n\n🦑🐟🦑🦑🦑🐟🦑",
+  "created_at": "2026-11-30T14:21:51.789571+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 94,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "krillion.io",
+  "day": "2026-12-01",
+  "score": 390,
+  "result": "Krillion #139 🦐\n390\n\n🐟🦑🦑🫧🏮🏮🦑",
+  "created_at": "2026-12-01T17:05:57.258025+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 101,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "krillion.io",
+  "day": "2026-12-02",
+  "score": 350,
+  "result": "Krillion #140 🦐\n350\n\n⬛🐟🏮🦑🐟🏮🦑",
+  "created_at": "2026-12-02T20:27:45.518091+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 109,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "krillion.io",
+  "day": "2026-12-03",
+  "score": 295,
+  "result": "Krillion #141 🦐\n295\n\n🏮⬛⬛🦑🐟🦑🦑",
+  "created_at": "2026-12-03T21:09:09.268295+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 121,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "krillion.io",
+  "day": "2026-12-04",
+  "score": 325,
+  "result": null,
+  "created_at": "2026-12-05T18:23:45.956666+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 124,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "krillion.io",
+  "day": "2026-12-05",
+  "score": 385,
+  "result": "Krillion #143 🦐\n385\n\n🦑🏮🐟🐟🏮🫧🏮",
+  "created_at": "2026-12-05T18:28:50.067916+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 139,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "krillion.io",
+  "day": "2026-12-06",
+  "score": 320,
+  "result": "Krillion #144 🦐\n320\n\n🦑🫧🦑🦑🫧🦑🦑",
+  "created_at": "2026-12-06T18:34:18.452247+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 146,
+  "group_code": "DG5QEW",
+  "player": "Erik",
+  "game": "krillion.io",
+  "day": "2026-12-07",
+  "score": 395,
+  "result": null,
+  "created_at": "2026-12-07T08:19:27.337419+00:00",
+  "manual": false,
+  "typed": true
  },
  {
   "id": 9,
@@ -195,7 +560,8 @@
   "score": 3645,
   "result": "Chainle #100 · 3,645 🔗\nBeat 63% of players\n🟨🟨🟧🟩🟩\nhttps://chainle.io",
   "created_at": "2026-11-27T06:40:25.286438+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
  },
  {
   "id": 54,
@@ -206,7 +572,8 @@
   "score": 3303,
   "result": "Chainle #101 · 3,303 🔗\nBeat 73% of players\n🟨🟥🟧🟩🟩\nhttps://chainle.io",
   "created_at": "2026-11-28T06:55:05.729598+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
  },
  {
   "id": 71,
@@ -217,7 +584,8 @@
   "score": 1803,
   "result": "Chainle #102 · 1,803 🔗\nBeat 4% of players\n🟥🟧🟧🟧🟧\nhttps://chainle.io",
   "created_at": "2026-11-29T06:41:46.883185+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
  },
  {
   "id": 81,
@@ -228,7 +596,92 @@
   "score": 3301,
   "result": "Chainle #103 · 3,301 🔗\nBeat 67% of players\n🟩🟧🟨🟥🟩\nhttps://chainle.io",
   "created_at": "2026-11-30T07:00:02.273887+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 91,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "chainle.io",
+  "day": "2026-12-01",
+  "score": 2768,
+  "result": "Chainle #104 · 2,768 🔗\nBeat 17% of players\n🟥🟧🟧🟨🟧\nhttps://chainle.io",
+  "created_at": "2026-12-01T07:50:54.693485+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 98,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "chainle.io",
+  "day": "2026-12-02",
+  "score": 3966,
+  "result": "Chainle #105 · 3,966 🔗\nBeat 71% of players\n🟨🟧🟩🟩🟩\nhttps://chainle.io",
+  "created_at": "2026-12-02T06:48:58.111308+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 105,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "chainle.io",
+  "day": "2026-12-03",
+  "score": 4294,
+  "result": "Chainle #106 · 4,294 🔗\nBeat 81% of players\n🟨🟩🟨🟨🟩\nhttps://chainle.io",
+  "created_at": "2026-12-03T12:58:46.47511+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 114,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "chainle.io",
+  "day": "2026-12-04",
+  "score": 3758,
+  "result": "Chainle #107 · 3,758 🔗\nBeat 64% of players\n🟨🟨🟨🟨🟩\nhttps://chainle.io",
+  "created_at": "2026-12-04T08:31:09.796861+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 118,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "chainle.io",
+  "day": "2026-12-05",
+  "score": 4316,
+  "result": "Chainle #108 · 4,316 🔗\nBeat 76% of players\n🟨🟨🟨🟩🟩\nhttps://chainle.io",
+  "created_at": "2026-12-05T08:16:51.576433+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 131,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "chainle.io",
+  "day": "2026-12-06",
+  "score": 3470,
+  "result": "Chainle #109 · 3,470 🔗\nBeat 81% of players\n🟥🟨🟨🟨🟨\nhttps://chainle.io",
+  "created_at": "2026-12-06T09:37:40.983524+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 143,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "chainle.io",
+  "day": "2026-12-07",
+  "score": 2383,
+  "result": "Chainle #110 · 2,383 🔗\nBeat 30% of players\n🟥🟨🟨🟧🟨\nhttps://chainle.io",
+  "created_at": "2026-12-07T07:39:59.689752+00:00",
+  "manual": false,
+  "typed": false
  },
  {
   "id": 3,
@@ -239,7 +692,8 @@
   "score": 225,
   "result": "Farflung #53 · 225/500 km\nRare · Elusive · Rare · Miss · Miss\nhttps://farflung.game/s/gnvmgh?e=53",
   "created_at": "2026-11-26T18:00:42.286455+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
  },
  {
   "id": 11,
@@ -250,7 +704,8 @@
   "score": 265,
   "result": "Farflung #54 · 265/500 km\nCommon · Miss · Elusive · Rare · Rare\nhttps://farflung.game/s/z76r7h?e=54",
   "created_at": "2026-11-27T07:49:06.716955+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
  },
  {
   "id": 59,
@@ -261,7 +716,8 @@
   "score": 140,
   "result": "Farflung #55 · 140/500 km\nMiss · Miss · Rare · Miss · Rare\nhttps://farflung.game/s/gjgvnc?e=55",
   "created_at": "2026-11-28T08:12:18.329553+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
  },
  {
   "id": 75,
@@ -272,7 +728,8 @@
   "score": 180,
   "result": "Farflung #56 · 180/500 km\nCommon · Elusive · Miss · Uncommon · Miss\nhttps://farflung.game/s/xcvn5v?e=56",
   "created_at": "2026-11-29T07:01:16.046972+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
  },
  {
   "id": 83,
@@ -283,7 +740,92 @@
   "score": 350,
   "result": "Farflung #57 · 350/500 km\nRare · Rare · Rare · Rare · Rare\nhttps://farflung.game/s/3c4tjb?e=57",
   "created_at": "2026-11-30T07:19:08.877816+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 89,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "farflung.game",
+  "day": "2026-12-01",
+  "score": 125,
+  "result": "Farflung #58 · 125/500 km\nMiss · Rare · Miss · Uncommon · Miss\nhttps://farflung.game/s/hzs5k2?e=58",
+  "created_at": "2026-12-01T07:43:33.639023+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 99,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "farflung.game",
+  "day": "2026-12-02",
+  "score": 350,
+  "result": "Farflung #59 · 350/500 km\nElusive · Elusive · Rare · Rare · Common\nhttps://farflung.game/s/v3z3bq?e=59",
+  "created_at": "2026-12-02T11:06:54.459276+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 106,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "farflung.game",
+  "day": "2026-12-03",
+  "score": 335,
+  "result": "Farflung #60 · 335/500 km\nRare · Elusive · Rare · Uncommon · Uncommon\nhttps://farflung.game/s/768skz?e=60",
+  "created_at": "2026-12-03T13:03:27.583133+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 113,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "farflung.game",
+  "day": "2026-12-04",
+  "score": 325,
+  "result": "Farflung #61 · 325/500 km\nRare · Miss · Farflung · Rare · Elusive\nhttps://farflung.game/s/2r5jd9?e=61",
+  "created_at": "2026-12-04T07:19:36.034189+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 119,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "farflung.game",
+  "day": "2026-12-05",
+  "score": 280,
+  "result": "Farflung #62 · 280/500 km\nElusive · Miss · Uncommon · Rare · Rare\nhttps://farflung.game/s/fpzw8d?e=62",
+  "created_at": "2026-12-05T08:19:14.286257+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 133,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "farflung.game",
+  "day": "2026-12-06",
+  "score": 235,
+  "result": "Farflung #63 · 235/500 km\nElusive · Common · Common · Rare · Miss\nhttps://farflung.game/s/mdpx98?e=63",
+  "created_at": "2026-12-06T10:57:04.762322+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 142,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "farflung.game",
+  "day": "2026-12-07",
+  "score": 240,
+  "result": "Farflung #64 · 240/500 km\nFarflung · Uncommon · Miss · Miss · Elusive\nhttps://farflung.game/s/6fdzv7?e=64",
+  "created_at": "2026-12-07T07:18:05.48704+00:00",
+  "manual": false,
+  "typed": false
  },
  {
   "id": 8,
@@ -294,7 +836,8 @@
   "score": 2012,
   "result": "Extraplot · Nov 27, 2026\n🟨🟨⬜⬜🟩 2,012 / 5,000\n\nCan you beat 2,012?\nhttps://guessdash.com/extraplot?c=vsyyd2",
   "created_at": "2026-11-27T06:30:27.673933+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
  },
  {
   "id": 53,
@@ -305,7 +848,8 @@
   "score": 2924,
   "result": "Extraplot · Nov 28, 2026\n🟧🟧🟩🟩🟩 2,924 / 5,000\nI beat 91% of players.\n\nCan you beat 2,924?\nhttps://guessdash.com/extraplot?c=lmpj40",
   "created_at": "2026-11-28T06:44:28.986517+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
  },
  {
   "id": 72,
@@ -316,7 +860,8 @@
   "score": 3082,
   "result": "Extraplot · Nov 29, 2026\n🟨🟩🟩🟧🟩 3,082 / 5,000\nI beat 96% of players.\n\nCan you beat 3,082?\nhttps://guessdash.com/extraplot?c=jwvf36",
   "created_at": "2026-11-29T06:45:42.289329+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
  },
  {
   "id": 82,
@@ -327,7 +872,92 @@
   "score": 1492,
   "result": "Extraplot · Nov 30, 2026\n🟩🟧⬜⬜🟨 1,492 / 5,000\n4 days of Extraplot in a row.\n\nCan you beat 1,492?\nhttps://guessdash.com/extraplot?c=vjt50y",
   "created_at": "2026-11-30T07:06:56.304446+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 90,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "guessdash.com/extraplot",
+  "day": "2026-12-01",
+  "score": 2563,
+  "result": "Extraplot: can you beat me?\nExtraplot · Dec 1, 2026\n🟨🟨🟨🟧🟩 2,563 / 5,000\nI beat 73% of players.\n\nCan you beat 2,563?\nhttps://guessdash.com/extraplot?c=p2yb87",
+  "created_at": "2026-12-01T07:49:30.839663+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 96,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "guessdash.com/extraplot",
+  "day": "2026-12-02",
+  "score": 2609,
+  "result": "Extraplot · Dec 2, 2026\n⬜🟧🟩🟩🟩 2,609 / 5,000\nI beat 93% of players.\n\nCan you beat 2,609?\nhttps://guessdash.com/extraplot?c=e9zfvh",
+  "created_at": "2026-12-02T06:17:33.094124+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 104,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "guessdash.com/extraplot",
+  "day": "2026-12-03",
+  "score": 2561,
+  "result": "Extraplot · Dec 3, 2026\n🟩🟨🟩🟧⬜ 2,561 / 5,000\nI beat 86% of players.\n\nCan you beat 2,561?\nhttps://guessdash.com/extraplot?c=rtjswp",
+  "created_at": "2026-12-03T12:48:16.962131+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 112,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "guessdash.com/extraplot",
+  "day": "2026-12-04",
+  "score": 2748,
+  "result": "Extraplot · Dec 4, 2026\n🟨🟩🟩⬜🟩 2,748 / 5,000\nI beat 90% of players.\n\nCan you beat 2,748?\nhttps://guessdash.com/extraplot?c=hw6bh8",
+  "created_at": "2026-12-04T07:07:09.741104+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 116,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "guessdash.com/extraplot",
+  "day": "2026-12-05",
+  "score": 2398,
+  "result": "Extraplot · Dec 5, 2026\n🟩🟧🟨🟩⬜ 2,398 / 5,000\nI beat 85% of players.\n\nCan you beat 2,398?\nhttps://guessdash.com/extraplot?c=eb9nbe",
+  "created_at": "2026-12-05T08:06:05.014471+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 130,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "guessdash.com/extraplot",
+  "day": "2026-12-06",
+  "score": 1688,
+  "result": "Extraplot · Dec 6, 2026\n⬜🟧⬜🟨🟩 1,688 / 5,000\n5 days of Extraplot in a row.\n\nCan you beat 1,688?\nhttps://guessdash.com/extraplot?c=z1f4dd",
+  "created_at": "2026-12-06T09:33:08.075472+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 141,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "guessdash.com/extraplot",
+  "day": "2026-12-07",
+  "score": 2620,
+  "result": "Extraplot · Dec 7, 2026\n🟩⬜🟩🟩⬜ 2,620 / 5,000\nI beat 92% of players.\n\nCan you beat 2,620?\nhttps://guessdash.com/extraplot?c=28tuaf",
+  "created_at": "2026-12-07T07:15:57.610337+00:00",
+  "manual": false,
+  "typed": false
  },
  {
   "id": 10,
@@ -338,7 +968,8 @@
   "score": 305,
   "result": "Krillion #135 🦐\n305\n\n🐟🐟🦑🫧🏮🦑🐟",
   "created_at": "2026-11-27T07:46:07.451073+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
  },
  {
   "id": 60,
@@ -349,7 +980,8 @@
   "score": 220,
   "result": "Krillion #136 🦐\n220\n\n🫧🦑🐟🐟🐟🦑⬛",
   "created_at": "2026-11-28T08:18:02.823511+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
  },
  {
   "id": 76,
@@ -360,6 +992,91 @@
   "score": 355,
   "result": "Krillion #137 🦐\n355\n\n🐟🦑🦑🏮🐟🐟🦑",
   "created_at": "2026-11-29T08:02:32.536893+00:00",
-  "manual": false
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 86,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "krillion.io",
+  "day": "2026-11-30",
+  "score": 385,
+  "result": "Krillion #138 🦐\n385\n\n🦑🐟🦑🦑🏮🦑🐟",
+  "created_at": "2026-11-30T15:51:22.63663+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 93,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "krillion.io",
+  "day": "2026-12-01",
+  "score": 310,
+  "result": "Krillion #139 🦐\n310\n\n🦑🦑🐟🫧🐟🦑🦑",
+  "created_at": "2026-12-01T16:13:07.338053+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 100,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "krillion.io",
+  "day": "2026-12-02",
+  "score": 360,
+  "result": "Krillion #140 🦐\n360\n\n🏮🦑🏮🦑🦑🫧⬛",
+  "created_at": "2026-12-02T12:43:32.091575+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 107,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "krillion.io",
+  "day": "2026-12-03",
+  "score": 380,
+  "result": "Krillion #141 🦐\n380\n\n🏮🐟🏮🐟🦑🦑🐟",
+  "created_at": "2026-12-03T13:07:08.530132+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 115,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "krillion.io",
+  "day": "2026-12-04",
+  "score": 355,
+  "result": "Krillion #142 🦐\n355\n\n🐟🏮🦑🦑🐟🦑🐟",
+  "created_at": "2026-12-04T11:40:28.667019+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 117,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "krillion.io",
+  "day": "2026-12-05",
+  "score": 290,
+  "result": "Krillion #143 🦐\n290\n\n🐟🏮🐟🐟⬛🐟🏮",
+  "created_at": "2026-12-05T08:13:04.457363+00:00",
+  "manual": false,
+  "typed": false
+ },
+ {
+  "id": 134,
+  "group_code": "DG5QEW",
+  "player": "Tomas",
+  "game": "krillion.io",
+  "day": "2026-12-06",
+  "score": 260,
+  "result": "Krillion #144 🦐\n260\n\n🐟🦑🫧🫧🐟🦑🦑",
+  "created_at": "2026-12-06T11:16:19.510134+00:00",
+  "manual": false,
+  "typed": false
  }
 ]

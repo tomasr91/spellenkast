@@ -1,5 +1,17 @@
 [
  {
+  "id": 10,
+  "group_code": "DG5QEW",
+  "game_key": "crowdict.com",
+  "name": "Crowdict",
+  "url": "https://crowdict.com",
+  "max_score": 2500,
+  "added_by": "Erik",
+  "created_at": "2026-12-05T20:47:53.116622+00:00",
+  "removed_at": "2026-12-06T18:34:28.599+00:00",
+  "removed_by": "Erik"
+ },
+ {
   "id": 8,
   "group_code": "DG5QEW",
   "game_key": "geogridgame.com",
