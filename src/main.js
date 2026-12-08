@@ -278,7 +278,7 @@ const syncGroupGames = async () => {
         if (r.max_score) g.max = Number(r.max_score);
         if (r.added_by && r.added_by !== p.name) { g.isNew = true; g.addedBy = r.added_by; }
         games.push(g); changed = true;
-      } else if (!mine.max && r.max_score && !gameMax[r.game_key]) { mine.max = Number(r.max_score); changed = true; }
+      } else if (r.max_score && !gameMax[r.game_key] && Number(r.max_score) !== Number(mine.max)) { mine.max = Number(r.max_score); changed = true; } // max van de groep volgen
     });
     if (changed) { save(); if (!drag) render(); }
   } catch (e) { /* offline: volgende keer */ }

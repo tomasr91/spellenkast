@@ -240,7 +240,7 @@ const GAMES = [
   // "⬜🟨🟩🟨🟩 2,636 / 5,000"
   { key: 'guessdash.com/extraplot', name: /extraplot/i, score: /([\d.,]+)\s*\/\s*5[.,]?000/ },
   // "Crowdict · Frozen Peak" en daaronder "1,900 points"
-  { key: 'crowdict.com', name: /crowdict/i, score: /([\d.,]+)\s*points/i }
+  { key: 'crowdict.com', name: /crowdict/i, score: /([\d.,]+)\s*points/i, strict: true }
 ];
 
 // Welk spel hoort bij deze uitslag? Geeft de sleutel terug, of null.
@@ -255,6 +255,8 @@ export function parseScore(text) {
   if (known) {
     const m = String(text).match(known.score);
     if (m) return num(m[1]);
+    // Crowdict deelt soms meters ("990m") in plaats van punten; die niet als score gebruiken
+    if (known.strict) return null;
   }
   // datums en tijden eruit, zodat die niet als score worden gezien
   const t = String(text).replace(/\b\d{4}-\d{2}-\d{2}\b/g, ' ').replace(/\b\d{1,2}:\d{2}\b/g, ' ');
