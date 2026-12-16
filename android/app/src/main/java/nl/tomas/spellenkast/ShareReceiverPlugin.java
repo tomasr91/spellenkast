@@ -16,6 +16,9 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 public class ShareReceiverPlugin extends Plugin {
     private static String pending = null;
     private static boolean pendingImage = false;
+    private static long pendingAt = 0;
+    // Een gedeelde tekst die langer dan dit blijft liggen, is niet meer van nu
+    private static final long MAX_AGE_MS = 60_000;
     private static ShareReceiverPlugin instance = null;
 
     @Override
@@ -28,6 +31,7 @@ public class ShareReceiverPlugin extends Plugin {
         if (!image && text.trim().isEmpty()) return;
         pending = text;
         pendingImage = image;
+        pendingAt = System.currentTimeMillis();
         if (instance != null) {
             JSObject data = new JSObject();
             data.put("text", text);
@@ -39,8 +43,9 @@ public class ShareReceiverPlugin extends Plugin {
     @PluginMethod
     public void getShared(PluginCall call) {
         JSObject result = new JSObject();
-        result.put("text", pending);
-        result.put("image", pendingImage);
+        boolean fresh = pending != null && System.currentTimeMillis() - pendingAt < MAX_AGE_MS;
+        result.put("text", fresh ? pending : null);
+        result.put("image", fresh && pendingImage);
         pending = null;
         pendingImage = false;
         call.resolve(result);

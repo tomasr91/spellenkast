@@ -9,7 +9,8 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(ShareReceiverPlugin.class);
         super.onCreate(savedInstanceState);
-        handleShare(getIntent());
+        // Na herstel door Android (app was op de achtergrond afgesloten) niet de oude deelopdracht opnieuw verwerken
+        if (savedInstanceState == null) handleShare(getIntent());
     }
 
     @Override
@@ -21,6 +22,8 @@ public class MainActivity extends BridgeActivity {
 
     private void handleShare(Intent intent) {
         if (intent == null) return;
+        // Geopend vanuit 'recente apps': dat is geen nieuwe deelactie
+        if ((intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
         String type = intent.getType();
         if (Intent.ACTION_SEND.equals(intent.getAction()) && type != null
                 && (type.equals("text/plain") || type.startsWith("image/"))) {
