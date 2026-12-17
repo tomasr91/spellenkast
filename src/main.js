@@ -1040,13 +1040,12 @@ const applyTheme = () => {
   const t = getTheme();
   const dark = t === 'dark' || (t === 'system' && darkMq && darkMq.matches);
   if (dark) document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme;
-  $('themeSeg').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === t)));
+  $('themeSel').value = t;
   // Statusbalk: lichte iconen op donker, donkere op licht
   if (Capacitor.isNativePlatform()) { try { SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light }); } catch (e) {} }
 };
-$('themeSeg').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-theme]'); if (!b) return;
-  try { localStorage.setItem(THEME_KEY, b.dataset.theme); } catch (x) {}
+$('themeSel').addEventListener('change', (e) => {
+  try { localStorage.setItem(THEME_KEY, e.target.value); } catch (x) {}
   applyTheme();
 });
 if (darkMq) { try { darkMq.addEventListener('change', () => { if (getTheme() === 'system') applyTheme(); }); } catch (e) {} }
