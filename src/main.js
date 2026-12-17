@@ -1,4 +1,4 @@
-import { Capacitor, registerPlugin } from '@capacitor/core';
+import { Capacitor, registerPlugin, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { InAppBrowser, DefaultWebViewOptions, DefaultAndroidWebViewOptions } from '@capacitor/inappbrowser';
 
 const play = async (url) => {
@@ -1031,6 +1031,26 @@ remTimes.addEventListener('click', (e) => {
   const b = e.target.closest('[data-rm]');
   if (b && remTimes.children.length > 1) { b.closest('.trow').remove(); saveRem(); }
 });
+
+// ---------------- Weergave: licht / donker / systeem ----------------
+const THEME_KEY = 'quickplay-theme';
+const darkMq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+const getTheme = () => { try { return localStorage.getItem(THEME_KEY) || 'system'; } catch (e) { return 'system'; } };
+const applyTheme = () => {
+  const t = getTheme();
+  const dark = t === 'dark' || (t === 'system' && darkMq && darkMq.matches);
+  if (dark) document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme;
+  $('themeSeg').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === t)));
+  // Statusbalk: lichte iconen op donker, donkere op licht
+  if (Capacitor.isNativePlatform()) { try { SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light }); } catch (e) {} }
+};
+$('themeSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-theme]'); if (!b) return;
+  try { localStorage.setItem(THEME_KEY, b.dataset.theme); } catch (x) {}
+  applyTheme();
+});
+if (darkMq) { try { darkMq.addEventListener('change', () => { if (getTheme() === 'system') applyTheme(); }); } catch (e) {} }
+applyTheme();
 
 // ---------------- Updatemelding ----------------
 const showUpdate = async () => {
