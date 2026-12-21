@@ -665,8 +665,12 @@ const openBreakdown = async (player, day) => {
   const items = [...keys].map((k) => {
     const a = pctOf(player, k), b = pctOf(other, k);
     const none = a === null && b === null;
-    return { k, name: nameForKey(k), a, b, none, hidden: !none && hid(k), d: (a || 0) - (b || 0) };
-  }).sort((x, y) => (x.none || x.hidden) - (y.none || y.hidden) || y.d - x.d);
+    const raw = (who) => { const r = rows.find((x) => x.player === who && x.game === k && ok(x)); return r ? Number(r.score) : null; };
+    return { k, name: nameForKey(k), a, b, sa: raw(player), sb: raw(other), none, hidden: !none && hid(k), d: (a || 0) - (b || 0) };
+  });
+  // zelfde volgorde als op Spellen; verwijderde spellen achteraan
+  const pos = (k) => { const i = games.findIndex((g) => gameKey(g) === k); return i < 0 ? 999 : i; };
+  items.sort((x, y) => pos(x.k) - pos(y.k));
   // grootste verschil ooit tussen deze twee bij elk spel: dat is een volle halve balk
   const pair = {};
   hist.forEach((r) => { if ((r.player === player || r.player === other) && maxForKey(r.game)) ((pair[r.game] = pair[r.game] || {})[r.day] = pair[r.game][r.day] || {})[r.player] = Math.min(Number(r.score) / maxForKey(r.game), 1) * 100; });
@@ -675,14 +679,15 @@ const openBreakdown = async (player, day) => {
     return { best: Math.max(0, ...ds), n: ds.length };
   };
   $('brkBody').innerHTML = `<div class="tug-head"><b class="l">${esc(player)}</b><b class="r">${esc(other)}</b></div><ul class="tug">` + items.map((x) => {
-    if (x.none) return `<li class="miss"><span class="tn">${esc(x.name)}</span><span class="td">niet gespeeld</span></li>`;
-    if (x.hidden) return `<li class="miss"><span class="tn">${esc(x.name)}</span><span class="td">${HIDDEN}</span></li>`;
-    const d = Math.round(x.d), rec = recordOf(x.k);
+    const sc = (v, hide) => (hide ? HIDDEN : v === null ? '–' : nf(v));
+    if (x.none) return `<li class="miss"><span class="tv">–</span><span class="tn">${esc(x.name)}</span><span class="tv">–</span></li>`;
+    if (x.hidden) return `<li class="miss"><span class="tv">${sc(x.sa, player !== p.name)}</span><span class="tn">${esc(x.name)}</span><span class="tv">${sc(x.sb, other !== p.name)}</span><span class="tb"></span></li>`;
+    const rec = recordOf(x.k);
     const isRec = x.a !== null && x.b !== null && rec.n >= 1 && Math.abs(x.d) >= 1 && Math.abs(x.d) >= rec.best;
     const span = Math.max(10, rec.best, Math.abs(x.d));
     const w = Math.abs(x.d) / span * 50;
-    const side = d > 0 ? 'l' : d < 0 ? 'r' : '';
-    return `<li class="${side}"><span class="tn">${esc(x.name)}${isRec ? '<em class="rec">record</em>' : ''}</span><span class="td">${d === 0 ? 'gelijk' : (d > 0 ? '+' : '−') + Math.abs(d)}</span>`
+    const side = x.d > 0.5 ? 'l' : x.d < -0.5 ? 'r' : '';
+    return `<li class="${side}"><span class="tv">${sc(x.sa)}</span><span class="tn">${esc(x.name)}${isRec ? '<em class="rec">record</em>' : ''}</span><span class="tv">${sc(x.sb)}</span>`
       + `<span class="tb"><i style="width:${w}%"></i></span></li>`;
   }).join('') + '</ul>';
 };
