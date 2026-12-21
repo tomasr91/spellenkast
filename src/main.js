@@ -644,8 +644,8 @@ const openBreakdown = async (player, day) => {
   $('brkSub').textContent = new Date(day + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
   $('brkBody').innerHTML = '<p class="none">Laden…</p>';
   brkDlg.showModal();
-  let rows, hist = [];
-  try { [rows, hist] = await Promise.all([loadScores(p.group, day), loadHistory(p.group, null).catch(() => [])]); }
+  let rows;
+  try { rows = await loadScores(p.group, day); }
   catch (e) { $('brkBody').innerHTML = '<p class="none">Kon de scores niet ophalen.</p>'; return; }
   const ok = (r) => r.score !== null && r.score !== undefined && maxForKey(r.game);
   const keys = new Set([...activeOn(day), ...rows.filter(ok).map((r) => r.game)]);
@@ -671,23 +671,16 @@ const openBreakdown = async (player, day) => {
   // zelfde volgorde als op Spellen; verwijderde spellen achteraan
   const pos = (k) => { const i = games.findIndex((g) => gameKey(g) === k); return i < 0 ? 999 : i; };
   items.sort((x, y) => pos(x.k) - pos(y.k));
-  // grootste verschil ooit tussen deze twee bij elk spel: dat is een volle halve balk
-  const pair = {};
-  hist.forEach((r) => { if ((r.player === player || r.player === other) && maxForKey(r.game)) ((pair[r.game] = pair[r.game] || {})[r.day] = pair[r.game][r.day] || {})[r.player] = Math.min(Number(r.score) / maxForKey(r.game), 1) * 100; });
-  const recordOf = (k) => {
-    const ds = Object.entries(pair[k] || {}).filter(([d, v]) => d !== day && player in v && other in v).map(([, v]) => Math.abs(v[player] - v[other]));
-    return { best: Math.max(0, ...ds), n: ds.length };
-  };
-  $('brkBody').innerHTML = `<div class="tug-head"><b class="l">${esc(player)}</b><b class="r">${esc(other)}</b></div><ul class="tug">` + items.map((x) => {
+  // dagscore = gemiddeld % × 10; elk spel draagt (a − b) × 10 / n bij aan het verschil
+  const n = items.length || 1;
+  const total = (f) => Math.round(items.reduce((t, x) => t + (x[f] || 0), 0) * 10 / n);
+  $('brkBody').innerHTML = `<div class="tug-head"><span class="l"><b>${esc(player)}</b> ${nf(total('a'))}</span><span class="r">${nf(total('b'))} <b>${esc(other)}</b></span></div><ul class="tug">` + items.map((x) => {
     const sc = (v, hide) => (hide ? HIDDEN : v === null ? '–' : nf(v));
     if (x.none) return `<li class="miss"><span class="tv">–</span><span class="tn">${esc(x.name)}</span><span class="tv">–</span></li>`;
     if (x.hidden) return `<li class="miss"><span class="tv">${sc(x.sa, player !== p.name)}</span><span class="tn">${esc(x.name)}</span><span class="tv">${sc(x.sb, other !== p.name)}</span><span class="tb"></span></li>`;
-    const rec = recordOf(x.k);
-    const isRec = x.a !== null && x.b !== null && rec.n >= 1 && Math.abs(x.d) >= 1 && Math.abs(x.d) >= rec.best;
-    const span = Math.max(10, rec.best, Math.abs(x.d));
-    const w = Math.abs(x.d) / span * 50;
+    const w = Math.min(Math.abs(x.d), 100) / 2; // volle halve balk = 100% tegen 0%
     const side = x.d > 0.5 ? 'l' : x.d < -0.5 ? 'r' : '';
-    return `<li class="${side}"><span class="tv">${sc(x.sa)}</span><span class="tn">${esc(x.name)}${isRec ? '<em class="rec">record</em>' : ''}</span><span class="tv">${sc(x.sb)}</span>`
+    return `<li class="${side}"><span class="tv">${sc(x.sa)}</span><span class="tn">${esc(x.name)}</span><span class="tv">${sc(x.sb)}</span>`
       + `<span class="tb"><i style="width:${w}%"></i></span></li>`;
   }).join('') + '</ul>';
 };

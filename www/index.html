@@ -228,20 +228,20 @@ dialog.chart{width:min(440px,94vw);padding:16px 16px 14px}
 .chead h2{margin:0;font-size:20px;font-weight:600;color:var(--purple)}
 .chead .csub{flex:1;font-size:13px;color:var(--mute)}
 .chead .x{width:40px;height:40px;border:0;background:transparent;color:var(--mute);font-size:24px;cursor:pointer;margin:-10px -8px 0 0}
-.tug-head{display:flex;justify-content:space-between;margin:6px 0 2px;font-size:14px}
-.tug-head .l{color:var(--purple)}.tug-head .r{color:var(--mute)}
+.tug-head{display:flex;justify-content:space-between;margin:6px 0 2px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.tug-head b{font-weight:600}
+.tug-head .l b{color:var(--purple)}.tug-head .r b{color:var(--ink)}
 .tug{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
 .tug li{display:grid;grid-template-columns:1fr auto 1fr;gap:4px 8px;align-items:baseline}
 .tug .tn{font-size:15px;font-weight:600;text-align:center;white-space:nowrap}
-.tug .tv{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
-.tug .tv:first-child{color:var(--purple)}
+.tug .tv{font-size:13px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--mute)}
 .tug .tv:nth-child(3){text-align:right}
 .tug .tb{grid-column:1/-1;position:relative;height:8px;border-radius:4px;background:var(--well)}
 .tug .tb::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--edge)}
 .tug .tb i{position:absolute;top:0;bottom:0;border-radius:4px}
 .tug li.l .tb i{right:50%;background:var(--purple)}
 .tug li.r .tb i{left:50%;background:var(--mute);opacity:.6}
-.tug li.miss .tn,.tug li.miss .tv{color:var(--mute);font-weight:400}
+.tug li.miss .tn{color:var(--mute);font-weight:400}
 .bigchart{display:block;width:100%;height:auto}
 .bigchart .g{stroke:var(--edge);stroke-width:1}
 .bigchart .yl{font-size:10px;fill:var(--mute);text-anchor:end;font-family:Rubik,sans-serif}
