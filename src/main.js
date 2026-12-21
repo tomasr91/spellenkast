@@ -653,19 +653,16 @@ const openBreakdown = async (player, day) => {
   const other = [...new Set(rows.filter(ok).map((r) => r.player))].find((n) => n !== player) || null;
   const today = day === dayStr();
   const pctOf = (who, k) => {
+    if (!who) return null;
     const r = rows.find((x) => x.player === who && x.game === k && ok(x));
     return r ? Math.min(Number(r.score) / maxForKey(k), 1) * 100 : null;
   };
   // vandaag: scores van een ander zie je pas als je dat spel zelf gespeeld hebt
   const hid = (k) => today && !iPlayed(k) && [player, other].some((n) => n && n !== p.name && pctOf(n, k) !== null);
-  if (!other) {
-    $('brkBody').innerHTML = '<p class="none">Niemand anders speelde die dag.</p>';
-    return;
-  }
   const items = [...keys].map((k) => {
     const a = pctOf(player, k), b = pctOf(other, k);
     const none = a === null && b === null;
-    const raw = (who) => { const r = rows.find((x) => x.player === who && x.game === k && ok(x)); return r ? Number(r.score) : null; };
+    const raw = (who) => { if (!who) return null; const r = rows.find((x) => x.player === who && x.game === k && ok(x)); return r ? Number(r.score) : null; };
     return { k, name: nameForKey(k), a, b, sa: raw(player), sb: raw(other), none, hidden: !none && hid(k), d: (a || 0) - (b || 0) };
   });
   // zelfde volgorde als op Spellen; verwijderde spellen achteraan
@@ -674,7 +671,7 @@ const openBreakdown = async (player, day) => {
   // dagscore = gemiddeld % × 10; elk spel draagt (a − b) × 10 / n bij aan het verschil
   const n = items.length || 1;
   const total = (f) => Math.round(items.reduce((t, x) => t + (x[f] || 0), 0) * 10 / n);
-  $('brkBody').innerHTML = `<div class="tug-head"><span class="l"><b>${esc(player)}</b> ${nf(total('a'))}</span><span class="r">${nf(total('b'))} <b>${esc(other)}</b></span></div><ul class="tug">` + items.map((x) => {
+  $('brkBody').innerHTML = `<div class="tug-head"><span class="l"><b>${esc(player)}</b> ${nf(total('a'))}</span><span class="r">${other ? `${nf(total('b'))} <b>${esc(other)}</b>` : ''}</span></div><ul class="tug">` + items.map((x) => {
     const sc = (v, hide) => (hide ? HIDDEN : v === null ? '–' : nf(v));
     if (x.none) return `<li class="miss"><span class="tv">–</span><span class="tn">${esc(x.name)}</span><span class="tv">–</span></li>`;
     if (x.hidden) return `<li class="miss"><span class="tv">${sc(x.sa, player !== p.name)}</span><span class="tn">${esc(x.name)}</span><span class="tv">${sc(x.sb, other !== p.name)}</span><span class="tb"></span></li>`;
@@ -985,7 +982,22 @@ boardList.addEventListener('pointerdown', (e) => {
 });
 ['pointermove', 'pointerup', 'pointercancel', 'pointerleave'].forEach((t) => boardList.addEventListener(t, lpCancel));
 boardList.addEventListener('contextmenu', (e) => { if (e.target.closest('.fm,.sb')) e.preventDefault(); });
+// dagscore-blok op Spellen: ingedrukt houden op een naam toont de opbouw van die dagscore
+let dbLp = null, dbFired = false;
+$('daybar').addEventListener('pointerdown', (e) => {
+  const el = e.target.closest('.dpl'); const k = el && el.querySelector('[data-key]'); if (!k) return;
+  const name = k.dataset.key.split('|').slice(1).join('|');
+  dbFired = false;
+  dbLp = { x: e.clientX, y: e.clientY, t: setTimeout(() => { dbFired = true; dbLp = null; try { navigator.vibrate && navigator.vibrate(12); } catch (x) {} openBreakdown(name, shownDay); }, 450) };
+});
+['pointermove', 'pointerup', 'pointercancel', 'pointerleave'].forEach((t) => $('daybar').addEventListener(t, (e) => {
+  if (!dbLp) return;
+  if (e.type === 'pointermove' && Math.hypot(e.clientX - dbLp.x, e.clientY - dbLp.y) < 10) return;
+  clearTimeout(dbLp.t); dbLp = null;
+}));
+$('daybar').addEventListener('contextmenu', (e) => { if (e.target.closest('.dpl')) e.preventDefault(); });
 $('daybar').addEventListener('click', (e) => {
+  if (dbFired) { dbFired = false; return; }
   const b = e.target.closest('[data-day]');
   if (b && !b.disabled) goDay(Number(b.dataset.day));
 });
