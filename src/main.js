@@ -656,14 +656,12 @@ const openBreakdown = async (player, day) => {
   }).sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1));
   const shown = items.filter((x) => x.pct !== null && !x.hidden);
   const hi = shown.length > 1 ? shown[0].pct : null, lo = shown.length > 1 ? shown[shown.length - 1].pct : null;
-  const avg = items.reduce((t, x) => t + (x.pct || 0), 0) / (items.length || 1);
   $('brkBody').innerHTML = '<ul class="brk">' + items.map((x) => {
     const cls = x.pct === null ? 'miss' : x.hidden ? '' : hi !== lo && x.pct === hi ? 'best' : hi !== lo && x.pct === lo ? 'worst' : '';
     const val = x.pct === null ? 'niet gespeeld' : x.hidden ? HIDDEN : Math.round(x.pct) + '%';
     const w = x.pct === null || x.hidden ? 0 : x.pct;
     return `<li class="${cls}"><span class="bn">${esc(x.name)}</span><span class="bp">${val}</span><span class="bb"><i style="width:${w}%"></i></span></li>`;
-  }).join('') + '</ul>' + (hideOther && items.some((x) => x.hidden) ? ''
-    : `<p class="brkfoot"><span>Gemiddeld ${Math.round(avg)}%</span><span>Dagscore <b>${nf(Math.round(avg * 10))}</b></span></p>`);
+  }).join('') + '</ul>';
 };
 $('brkClose').addEventListener('click', () => brkDlg.close());
 brkDlg.addEventListener('click', (e) => { if (e.target === brkDlg) brkDlg.close(); });
