@@ -638,9 +638,10 @@ const showBoard = async () => {
 // Dagscore ingedrukt houden: per spel welk percentage van de max je haalde.
 const brkDlg = $('brkDlg');
 const nameForKey = (k) => (games.find((g) => gameKey(g) === k) || DEFAULT.find((g) => gameKey(g) === k) || rowFor(k) || {}).name || k;
-const openBreakdown = async (_pressed, day) => {
+// top 5: de speler op wie je drukt; dagscore-blok op Spellen: altijd jezelf. De ander is het streepje.
+const openBreakdown = async (pressed, day, self) => {
   const p = getProfile(); if (!p) return;
-  const player = p.name; // altijd jezelf, met de ander als streepje
+  const player = self ? p.name : pressed;
   $('brkTitle').textContent = player;
   $('brkSub').textContent = new Date(day + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
   $('brkBody').innerHTML = '<p class="none">Laden…</p>';
@@ -980,7 +981,7 @@ $('daybar').addEventListener('pointerdown', (e) => {
   const el = e.target.closest('.dpl'); const k = el && el.querySelector('[data-key]'); if (!k) return;
   const name = k.dataset.key.split('|').slice(1).join('|');
   dbFired = false;
-  dbLp = { x: e.clientX, y: e.clientY, t: setTimeout(() => { dbFired = true; dbLp = null; try { navigator.vibrate && navigator.vibrate(12); } catch (x) {} openBreakdown(name, shownDay); }, 450) };
+  dbLp = { x: e.clientX, y: e.clientY, t: setTimeout(() => { dbFired = true; dbLp = null; try { navigator.vibrate && navigator.vibrate(12); } catch (x) {} openBreakdown(name, shownDay, true); }, 450) };
 });
 ['pointermove', 'pointerup', 'pointercancel', 'pointerleave'].forEach((t) => $('daybar').addEventListener(t, (e) => {
   if (!dbLp) return;
