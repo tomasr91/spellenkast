@@ -687,7 +687,8 @@ const openBreakdown = async (pressed, day, self) => {
     };
     const hasB = x.b !== null && x.b !== undefined;
     const aLow = !hasB || (x.a || 0) <= x.b;
-    const labs = (x.a !== null ? lab(x.a, x.pa, 'me', aLow && hasB) : '') + (hasB ? lab(x.b, x.pb, 'ot', !aLow) : '');
+    const notYet = `<em class="nyet" style="left:0">${today ? 'nog niet gespeeld' : 'niet gespeeld'}</em>`;
+    const labs = (x.a !== null ? lab(x.a, x.pa, 'me', aLow && hasB) : notYet) + (hasB ? lab(x.b, x.pb, 'ot', x.a === null ? x.b > 50 : !aLow) : '');
     return `<li${x.a === null ? ' class="miss"' : ''}><span class="bn">${esc(x.name)}</span><span class="bb"><i style="width:${x.a || 0}%"></i>${mark}</span><span class="bl">${labs}</span></li>`;
   }).join('') + '</ul>';
 };
