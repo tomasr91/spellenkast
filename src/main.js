@@ -666,9 +666,10 @@ const openBreakdown = async (player, day) => {
   // meeste punten laten liggen bovenaan (niet gespeeld = alles laten liggen); verborgen onderaan
   const left = (x) => (x.a === undefined ? -1 : 100 - (x.a || 0));
   items.sort((x, y) => left(y) - left(x));
-  $('brkBody').innerHTML = '<ul class="lft">' + items.map((x) => {
+  $('brkBody').innerHTML = (other ? `<p class="lk"><i></i>${esc(other)}</p>` : '') + '<ul class="lft">' + items.map((x) => {
+    const mark = x.b !== null && x.b !== undefined ? `<s style="left:${x.b}%"></s>` : '';
     if (x.a === undefined) return `<li class="miss"><span class="bn">${esc(x.name)}</span><span class="bb">${HIDDEN}</span></li>`;
-    return `<li${x.a === null ? ' class="miss"' : ''}><span class="bn">${esc(x.name)}</span><span class="bb"><i style="width:${x.a || 0}%"></i></span></li>`;
+    return `<li${x.a === null ? ' class="miss"' : ''}><span class="bn">${esc(x.name)}</span><span class="bb"><i style="width:${x.a || 0}%"></i>${mark}</span></li>`;
   }).join('') + '</ul>';
 };
 
