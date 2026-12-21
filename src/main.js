@@ -644,38 +644,24 @@ const openBreakdown = async (player, day) => {
   $('brkSub').textContent = new Date(day + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
   $('brkBody').innerHTML = '<p class="none">Laden…</p>';
   brkDlg.showModal();
-  let rows, hist = [];
-  try { [rows, hist] = await Promise.all([loadScores(p.group, day), loadHistory(p.group, null).catch(() => [])]); }
-  catch (e) { $('brkBody').innerHTML = '<p class="none">Kon de scores niet ophalen.</p>'; return; }
-  // per spel: gemiddelde van de 5 slechtste en de 5 beste scores ooit (als % van de max)
-  const band = (k) => {
-    const max = maxForKey(k);
-    const all = hist.filter((r) => r.game === k).map((r) => Math.min(Number(r.score) / max, 1) * 100).sort((a, b) => a - b);
-    if (!max || all.length < 6) return null;
-    const avg = (a) => a.reduce((t, v) => t + v, 0) / a.length;
-    const lo = avg(all.slice(0, 5)), hi = avg(all.slice(-5));
-    return hi - lo > 1 ? { lo, hi } : null;
-  };
+  let rows;
+  try { rows = await loadScores(p.group, day); } catch (e) { $('brkBody').innerHTML = '<p class="none">Kon de scores niet ophalen.</p>'; return; }
   const keys = new Set([...activeOn(day), ...rows.filter((r) => r.score !== null && maxForKey(r.game)).map((r) => r.game)]);
   const hideOther = day === dayStr() && player !== p.name;
   const items = [...keys].map((k) => {
     const r = rows.find((x) => x.player === player && x.game === k && x.score !== null && x.score !== undefined);
     const max = maxForKey(k);
     const pct = r && max ? Math.min(Number(r.score) / max, 1) * 100 : null;
-    const b = pct !== null ? band(k) : null;
-    const t = b ? Math.max(0, Math.min(1, (pct - b.lo) / (b.hi - b.lo))) : null; // 0 = zo slecht als je slechtste 5, 1 = zo goed als je beste 5
-    return { k, name: nameForKey(k), pct, t, hidden: hideOther && pct !== null && !iPlayed(k) };
+    return { k, name: nameForKey(k), pct, hidden: hideOther && pct !== null && !iPlayed(k) };
   }).sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1));
-  const tint = (t) => t === null ? '' : t >= 0.5
-    ? `color-mix(in srgb, var(--purple) ${Math.round((t - 0.5) * 200)}%, var(--mute))`
-    : `color-mix(in srgb, var(--danger) ${Math.round((0.5 - t) * 200)}%, var(--mute))`;
+  const shown = items.filter((x) => x.pct !== null && !x.hidden);
+  const hi = shown.length > 1 ? shown[0].pct : null, lo = shown.length > 1 ? shown[shown.length - 1].pct : null;
   $('brkBody').innerHTML = '<ul class="brk">' + items.map((x) => {
-    const cls = x.pct === null ? 'miss' : x.hidden ? '' : x.t === null ? '' : x.t >= 0.8 ? 'best' : x.t <= 0.2 ? 'worst' : '';
+    const cls = x.pct === null ? 'miss' : x.hidden ? '' : hi !== lo && x.pct === hi ? 'best' : hi !== lo && x.pct === lo ? 'worst' : '';
     const val = x.pct === null ? 'niet gespeeld' : x.hidden ? HIDDEN : Math.round(x.pct) + '%';
     const w = x.pct === null || x.hidden ? 0 : x.pct;
-    const bg = !x.hidden && x.t !== null ? ` style="width:${w}%;background:${tint(x.t)};opacity:1"` : ` style="width:${w}%"`;
-    return `<li class="${cls}"><span class="bn">${esc(x.name)}</span><span class="bp">${val}</span><span class="bb"><i${bg}></i></span></li>`;
-  }).join('') + '</ul><p class="brkkey"><span>slecht</span><i></i><span>top</span></p><p class="brknote">Kleur: t.o.v. de 5 slechtste en 5 beste scores ooit</p>';
+    return `<li class="${cls}"><span class="bn">${esc(x.name)}</span><span class="bp">${val}</span><span class="bb"><i style="width:${w}%"></i></span></li>`;
+  }).join('') + '</ul>';
 };
 $('brkClose').addEventListener('click', () => brkDlg.close());
 brkDlg.addEventListener('click', (e) => { if (e.target === brkDlg) brkDlg.close(); });
