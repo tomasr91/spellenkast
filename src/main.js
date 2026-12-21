@@ -663,7 +663,8 @@ const openBreakdown = async (pressed, day, self) => {
   const hideFor = (who, k) => today && who && who !== p.name && !iPlayed(k);
   const items = [...keys].map((k) => {
     const a = pctOf(player, k), b = pctOf(other, k);
-    return { k, name: nameForKey(k), a: hideFor(player, k) && a !== null ? undefined : a, b: hideFor(other, k) ? null : b };
+    const raw = (who) => { const r = who && rows.find((x) => x.player === who && x.game === k && ok(x)); return r ? Number(r.score) : null; };
+    return { k, name: nameForKey(k), a: hideFor(player, k) && a !== null ? undefined : a, b: hideFor(other, k) ? null : b, sa: raw(player), sb: raw(other) };
   });
   // meeste punten laten liggen bovenaan (niet gespeeld = alles laten liggen); verborgen onderaan
   const left = (x) => (x.a === undefined ? -1 : 100 - (x.a || 0));
@@ -671,7 +672,15 @@ const openBreakdown = async (pressed, day, self) => {
   $('brkBody').innerHTML = (other ? `<p class="lk"><i></i>${esc(other)}</p>` : '') + '<ul class="lft">' + items.map((x) => {
     const mark = x.b !== null && x.b !== undefined ? `<s style="left:${x.b}%"></s>` : '';
     if (x.a === undefined) return `<li class="miss"><span class="bn">${esc(x.name)}</span><span class="bb">${HIDDEN}</span></li>`;
-    return `<li${x.a === null ? ' class="miss"' : ''}><span class="bn">${esc(x.name)}</span><span class="bb"><i style="width:${x.a || 0}%"></i>${mark}</span></li>`;
+    // minuscule scores onder de balk: de laagste eindigt bij zijn punt, de hoogste begint er
+    const lab = (pct, val, cls, lowSide) => {
+      const end = lowSide ? pct > 12 : pct > 88;
+      return `<em class="${cls}" style="${end ? `right:${100 - pct}%` : `left:${pct}%`}">${nf(val)}</em>`;
+    };
+    const hasB = x.b !== null && x.b !== undefined;
+    const aLow = !hasB || (x.a || 0) <= x.b;
+    const labs = (x.a !== null ? lab(x.a, x.sa, 'me', aLow && hasB) : '') + (hasB ? lab(x.b, x.sb, 'ot', !aLow) : '');
+    return `<li${x.a === null ? ' class="miss"' : ''}><span class="bn">${esc(x.name)}</span><span class="bb"><i style="width:${x.a || 0}%"></i>${mark}</span><span class="bl">${labs}</span></li>`;
   }).join('') + '</ul>';
 };
 
