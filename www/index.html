@@ -229,36 +229,21 @@ dialog.chart{width:min(440px,94vw);padding:16px 16px 14px}
 .chead .csub{flex:1;font-size:13px;color:var(--mute)}
 .chead .x{width:40px;height:40px;border:0;background:transparent;color:var(--mute);font-size:24px;cursor:pointer;margin:-10px -8px 0 0}
 .dpl{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.lk{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:2px 0 0;font-size:12px;color:var(--mute)}
-.lk i{display:inline-block;width:2px;height:12px;border-radius:1px;background:var(--ink)}
-.lft{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
-.lft li{display:flex;flex-direction:column;gap:4px}
-.lft .bn{font-size:15px;font-weight:600}
-.lft .bb{position:relative;height:8px;border-radius:4px;background:var(--well)}
-.lft .bb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--purple)}
-.lft .bb s{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
-.lft .bl{position:relative;height:11px;margin-top:-1px}
-.lft .bl em{position:absolute;top:0;font-style:normal;font-size:10px;line-height:11px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap;padding:0 2px;opacity:.85}
-.lft .bl em.me{color:var(--purple)}
-.lft .bl em.nyet{padding:0}
-.lft li.miss .bn{color:var(--mute);font-weight:400}
-.lft li.miss .bb .hid{position:absolute;right:0;top:-6px;font-size:12px}
-.tug-head{display:flex;justify-content:space-between;margin:6px 0 2px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
-.tug-head b{font-weight:600}
-.tug-head .l b{color:var(--purple)}.tug-head .r b{color:var(--ink)}
-.tug{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
-.tug li{display:grid;grid-template-columns:1fr auto 1fr;gap:4px 8px;align-items:baseline}
-.tug .tn{font-size:15px;font-weight:600;text-align:center;white-space:nowrap}
-.tug .tv{font-size:13px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--mute)}
-.tug .tv b{font-weight:500;color:var(--ink)}
-.tug .tv small{font-size:11px}
-.tug .tv:nth-child(3){text-align:right}
-.tug .tb{grid-column:1/-1;position:relative;height:8px;border-radius:4px;background:var(--well)}
-.tug .tb::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--edge)}
-.tug .tb i{position:absolute;top:0;bottom:0;border-radius:4px}
-.tug li.l .tb i{right:50%;background:var(--purple)}
-.tug li.r .tb i{left:50%;background:var(--mute);opacity:.6}
-.tug li.miss .tn{color:var(--mute);font-weight:400}
+.brk{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.brk li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:baseline}
+.brk .bn{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brk .bp{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+.brk .bb{position:relative;grid-column:1/-1;height:8px;border-radius:4px;background:var(--well)}
+.brk .bb i{display:block;height:100%;border-radius:4px;background:var(--mute);opacity:.45}
+.brk li.best .bb i{background:var(--purple);opacity:1}
+.brk li.best .bp{color:var(--purple)}
+.brk li.worst .bb i{background:var(--danger);opacity:.7}
+.brk li.worst .bp{color:var(--danger)}
+.brk li.miss .bn,.brk li.miss .bp{color:var(--mute);font-weight:400}
+.brk .bb s{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 1.5px var(--card)}
+.brkvs{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.brkvs[hidden]{display:none}
+.brkvs i{width:3px;height:14px;border-radius:2px;background:var(--ink)}
 .bigchart{display:block;width:100%;height:auto}
 .bigchart .g{stroke:var(--edge);stroke-width:1}
 .bigchart .yl{font-size:10px;fill:var(--mute);text-anchor:end;font-family:Rubik,sans-serif}
@@ -402,7 +387,7 @@ input:focus{outline:none;border-color:var(--gold)}
 </dialog>
 
 <dialog id="brkDlg" class="chart">
-  <div class="chead"><h2 id="brkTitle">Dagscore</h2><span class="csub" id="brkSub"></span><button type="button" class="x" id="brkClose" aria-label="Sluiten">×</button></div>
+  <div class="chead"><h2 id="brkTitle">Dagscore</h2><span class="csub" id="brkSub"></span><span class="brkvs" id="brkVs" hidden><i></i><span></span></span><button type="button" class="x" id="brkClose" aria-label="Sluiten">×</button></div>
   <div id="brkBody"></div>
 </dialog>
 <dialog id="chartDlg" class="chart">

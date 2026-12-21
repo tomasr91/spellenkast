@@ -644,6 +644,7 @@ const openBreakdown = async (pressed, day, self) => {
   const player = self ? p.name : pressed;
   $('brkTitle').textContent = player;
   $('brkSub').textContent = new Date(day + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
+  $('brkVs').hidden = true;
   $('brkBody').innerHTML = '<p class="none">Laden…</p>';
   brkDlg.showModal();
   let rows;
@@ -661,38 +662,24 @@ const openBreakdown = async (pressed, day, self) => {
   };
   // vandaag: scores van een ander zie je pas als je dat spel zelf gespeeld hebt
   const hideFor = (who, k) => today && who && who !== p.name && !iPlayed(k);
-  const items = [...keys].map((k) => {
-    const a = pctOf(player, k), b = pctOf(other, k);
-    const raw = (who) => { const r = who && rows.find((x) => x.player === who && x.game === k && ok(x)); return r ? Number(r.score) : null; };
-    return { k, name: nameForKey(k), a: hideFor(player, k) && a !== null ? undefined : a, b: hideFor(other, k) ? null : b, sa: raw(player), sb: raw(other) };
+  // zelfde volgorde als de Spellen-tab; balk = jouw percentage van de max, streepje = wat de tegenstander haalde
+  const pos = (k) => { const i = games.findIndex((g) => gameKey(g) === k); return i < 0 ? Infinity : i; };
+  const items = [...keys].sort((a, b) => (pos(a) === pos(b) ? 0 : pos(a) - pos(b))).map((k) => {
+    const pct = pctOf(player, k);
+    return { name: nameForKey(k), pct, hidden: pct !== null && hideFor(player, k), vs: hideFor(other, k) ? null : pctOf(other, k) };
   });
-  // dagscorepunten per spel (% × 10 / aantal spellen), zo afgerond dat ze optellen tot de dagscore
-  const n = items.length || 1;
-  [['a', 'pa', player], ['b', 'pb', other]].forEach(([f, to, who]) => {
-    const ex = [...keys].map((k) => (pctOf(who, k) || 0) * 10 / n), fl = ex.map(Math.floor);
-    let rest = Math.round(ex.reduce((t, v) => t + v, 0)) - fl.reduce((t, v) => t + v, 0);
-    ex.map((v, i) => [v - fl[i], i]).sort((x, y) => y[0] - x[0]).forEach(([, i]) => { if (rest > 0) { fl[i]++; rest--; } });
-    items.forEach((x, i) => { x[to] = fl[i]; });
-  });
-  // meeste punten laten liggen bovenaan (niet gespeeld = alles laten liggen); verborgen onderaan
-  const left = (x) => (x.a === undefined ? -1 : 100 - (x.a || 0));
-  items.sort((x, y) => left(y) - left(x));
-  $('brkBody').innerHTML = (other ? `<p class="lk"><i></i>${esc(other)}</p>` : '') + '<ul class="lft">' + items.map((x) => {
-    const mark = x.b !== null && x.b !== undefined ? `<s style="left:${x.b}%"></s>` : '';
-    if (x.a === undefined) return `<li class="miss"><span class="bn">${esc(x.name)}</span><span class="bb">${HIDDEN}</span></li>`;
-    // minuscule scores onder de balk: de laagste eindigt bij zijn punt, de hoogste begint er
-    const lab = (pct, val, cls, lowSide) => {
-      const end = lowSide ? pct > 12 : pct > 88;
-      return `<em class="${cls}" style="${end ? `right:${100 - pct}%` : `left:${pct}%`}">${nf(val)}</em>`;
-    };
-    const hasB = x.b !== null && x.b !== undefined;
-    const aLow = !hasB || (x.a || 0) <= x.b;
-    const notYet = `<em class="nyet" style="left:0">${today ? 'nog niet gespeeld' : 'niet gespeeld'}</em>`;
-    const labs = (x.a !== null ? lab(x.a, x.pa, 'me', aLow && hasB) : notYet) + (hasB ? lab(x.b, x.pb, 'ot', x.a === null ? x.b > 50 : !aLow) : '');
-    return `<li${x.a === null ? ' class="miss"' : ''}><span class="bn">${esc(x.name)}</span><span class="bb"><i style="width:${x.a || 0}%"></i>${mark}</span><span class="bl">${labs}</span></li>`;
+  const shown = items.filter((x) => x.pct !== null && !x.hidden).map((x) => x.pct);
+  const hi = shown.length > 1 ? Math.max(...shown) : null, lo = shown.length > 1 ? Math.min(...shown) : null;
+  $('brkVs').lastElementChild.textContent = other || '';
+  $('brkVs').hidden = !items.some((x) => x.vs !== null);
+  $('brkBody').innerHTML = '<ul class="brk">' + items.map((x) => {
+    const cls = x.pct === null ? 'miss' : x.hidden ? '' : hi !== lo && x.pct === hi ? 'best' : hi !== lo && x.pct === lo ? 'worst' : '';
+    const val = x.pct === null ? 'niet gespeeld' : x.hidden ? HIDDEN : Math.round(x.pct) + '%';
+    const w = x.pct === null || x.hidden ? 0 : x.pct;
+    const mark = x.vs === null ? '' : `<s style="left:${x.vs}%"></s>`;
+    return `<li class="${cls}"><span class="bn">${esc(x.name)}</span><span class="bp">${val}</span><span class="bb"><i style="width:${w}%"></i>${mark}</span></li>`;
   }).join('') + '</ul>';
 };
-
 $('brkClose').addEventListener('click', () => brkDlg.close());
 brkDlg.addEventListener('click', (e) => { if (e.target === brkDlg) brkDlg.close(); });
 let brkLp = null, brkFired = false;
