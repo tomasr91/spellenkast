@@ -671,13 +671,22 @@ const openBreakdown = async (player, day) => {
   // dagscore = gemiddeld % × 10; elk spel draagt (a − b) × 10 / n bij aan het verschil
   const n = items.length || 1;
   const total = (f) => Math.round(items.reduce((t, x) => t + (x[f] || 0), 0) * 10 / n);
+  // punten per spel afronden zodat ze precies optellen tot de dagscore (grootste rest eerst)
+  ['a', 'b'].forEach((f) => {
+    const ex = items.map((x) => (x[f] || 0) * 10 / n), fl = ex.map(Math.floor);
+    let rest = total(f) - fl.reduce((t, v) => t + v, 0);
+    ex.map((v, i) => [v - fl[i], i]).sort((p, q) => q[0] - p[0]).forEach(([, i]) => { if (rest > 0) { fl[i]++; rest--; } });
+    items.forEach((x, i) => { x['p' + f] = fl[i]; });
+  });
   $('brkBody').innerHTML = `<div class="tug-head"><span class="l"><b>${esc(player)}</b> ${nf(total('a'))}</span><span class="r">${other ? `${nf(total('b'))} <b>${esc(other)}</b>` : ''}</span></div><ul class="tug">` + items.map((x) => {
     const sc = (v, hide) => (hide ? HIDDEN : v === null ? '–' : nf(v));
+    // punten = bijdrage aan de dagscore: percentage × 10 / aantal spellen
+    const pt = (pct, raw, right, pts) => { if (pct === null) return '–'; const v = `<b>${nf(pts)}</b>`, r = `<small>${nf(raw)}</small>`; return right ? r + ' ' + v : v + ' ' + r; };
     if (x.none) return `<li class="miss"><span class="tv">–</span><span class="tn">${esc(x.name)}</span><span class="tv">–</span></li>`;
     if (x.hidden) return `<li class="miss"><span class="tv">${sc(x.sa, player !== p.name)}</span><span class="tn">${esc(x.name)}</span><span class="tv">${sc(x.sb, other !== p.name)}</span><span class="tb"></span></li>`;
     const w = Math.min(Math.abs(x.d), 100) / 2; // volle halve balk = 100% tegen 0%
     const side = x.d > 0.5 ? 'l' : x.d < -0.5 ? 'r' : '';
-    return `<li class="${side}"><span class="tv">${sc(x.sa)}</span><span class="tn">${esc(x.name)}</span><span class="tv">${sc(x.sb)}</span>`
+    return `<li class="${side}"><span class="tv">${pt(x.a, x.sa, false, x.pa)}</span><span class="tn">${esc(x.name)}</span><span class="tv">${pt(x.b, x.sb, true, x.pb)}</span>`
       + `<span class="tb"><i style="width:${w}%"></i></span></li>`;
   }).join('') + '</ul>';
 };
