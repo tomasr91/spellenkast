@@ -619,11 +619,11 @@ const showBoard = async () => {
   catch (x) { boardList.innerHTML = `<p class="msg" style="grid-column:1/-1">Kon de leaderboards niet ophalen. Controleer je internetverbinding.</p>`; return; }
   if (lbView !== 'records') return;
   const today = dayStr();
-  const row = (r, i, val, hide) => `<li class="${r.player === p.name ? 'me' : ''}${r.day === today ? ' today' : ''}" data-day="${esc(fmtDay(r.day))}"${r.day === today ? ' title="Vandaag gehaald"' : ''}><span class="rk">${i + 1}</span><span class="pn">${esc(r.player)}</span><span class="sc">${hide ? HIDDEN : val}</span></li>`;
+  const row = (r, i, val, hide, brk) => `<li class="${r.player === p.name ? 'me' : ''}${r.day === today ? ' today' : ''}" data-day="${esc(fmtDay(r.day))}"${brk ? ` data-brk="${esc(r.player + '|' + r.day)}"` : ''}${r.day === today ? ' title="Vandaag gehaald"' : ''}><span class="rk">${i + 1}</span><span class="pn">${esc(r.player)}</span><span class="sc">${hide ? HIDDEN : val}</span></li>`;
   const spoil = (r, k) => !!k && r.day === today && r.player !== p.name && !iPlayed(k); // dagscore nooit verbergen
   // brede tegel bovenaan: hoogste dagscores ooit
   const dayTile = `<div class="lb wide"><h3><span class="gt">Dagscore</span><span class="gd"></span></h3>` + (dayTop.length
-    ? '<ol>' + dayTop.map((r, i) => row(r, i, nf(r.day_score), spoil(r, null))).join('') + '</ol>'
+    ? '<ol>' + dayTop.map((r, i) => row(r, i, nf(r.day_score), spoil(r, null), true)).join('') + '</ol>'
     : '<p class="none">Nog geen dagscores</p>') + '</div>';
   // zelfde volgorde als de Spellen-tab
   boardList.innerHTML = dayTile + games.map((g) => {
@@ -635,6 +635,52 @@ const showBoard = async () => {
   }).join('');
 };
 
+// Dagscore ingedrukt houden: per spel welk percentage van de max je haalde.
+const brkDlg = $('brkDlg');
+const nameForKey = (k) => (games.find((g) => gameKey(g) === k) || DEFAULT.find((g) => gameKey(g) === k) || rowFor(k) || {}).name || k;
+const openBreakdown = async (player, day) => {
+  const p = getProfile(); if (!p) return;
+  $('brkTitle').textContent = player;
+  $('brkSub').textContent = new Date(day + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
+  $('brkBody').innerHTML = '<p class="none">Laden…</p>';
+  brkDlg.showModal();
+  let rows;
+  try { rows = await loadScores(p.group, day); } catch (e) { $('brkBody').innerHTML = '<p class="none">Kon de scores niet ophalen.</p>'; return; }
+  const keys = new Set([...activeOn(day), ...rows.filter((r) => r.score !== null && maxForKey(r.game)).map((r) => r.game)]);
+  const hideOther = day === dayStr() && player !== p.name;
+  const items = [...keys].map((k) => {
+    const r = rows.find((x) => x.player === player && x.game === k && x.score !== null && x.score !== undefined);
+    const max = maxForKey(k);
+    const pct = r && max ? Math.min(Number(r.score) / max, 1) * 100 : null;
+    return { k, name: nameForKey(k), pct, hidden: hideOther && pct !== null && !iPlayed(k) };
+  }).sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1));
+  const shown = items.filter((x) => x.pct !== null && !x.hidden);
+  const hi = shown.length > 1 ? shown[0].pct : null, lo = shown.length > 1 ? shown[shown.length - 1].pct : null;
+  const avg = items.reduce((t, x) => t + (x.pct || 0), 0) / (items.length || 1);
+  $('brkBody').innerHTML = '<ul class="brk">' + items.map((x) => {
+    const cls = x.pct === null ? 'miss' : x.hidden ? '' : hi !== lo && x.pct === hi ? 'best' : hi !== lo && x.pct === lo ? 'worst' : '';
+    const val = x.pct === null ? 'niet gespeeld' : x.hidden ? HIDDEN : Math.round(x.pct) + '%';
+    const w = x.pct === null || x.hidden ? 0 : x.pct;
+    return `<li class="${cls}"><span class="bn">${esc(x.name)}</span><span class="bp">${val}</span><span class="bb"><i style="width:${w}%"></i></span></li>`;
+  }).join('') + '</ul>' + (hideOther && items.some((x) => x.hidden) ? ''
+    : `<p class="brkfoot"><span>Gemiddeld ${Math.round(avg)}%</span><span>Dagscore <b>${nf(Math.round(avg * 10))}</b></span></p>`);
+};
+$('brkClose').addEventListener('click', () => brkDlg.close());
+brkDlg.addEventListener('click', (e) => { if (e.target === brkDlg) brkDlg.close(); });
+let brkLp = null, brkFired = false;
+boardList.addEventListener('pointerdown', (e) => {
+  const li = e.target.closest('[data-brk]'); if (!li) return;
+  brkFired = false;
+  const [player, day] = li.dataset.brk.split('|');
+  brkLp = { x: e.clientX, y: e.clientY, t: setTimeout(() => { brkFired = true; brkLp = null; try { navigator.vibrate && navigator.vibrate(12); } catch (x) {} clearPeek(); openBreakdown(player, day); }, 450) };
+});
+['pointermove', 'pointerup', 'pointercancel', 'pointerleave'].forEach((t) => boardList.addEventListener(t, (e) => {
+  if (!brkLp) return;
+  if (e.type === 'pointermove' && Math.hypot(e.clientX - brkLp.x, e.clientY - brkLp.y) < 10) return;
+  clearTimeout(brkLp.t); brkLp = null;
+}));
+boardList.addEventListener('contextmenu', (e) => { if (e.target.closest('[data-brk]')) e.preventDefault(); });
+
 // Tik op een score: die regel licht op en de datum staat bovenin de tegel (boven je duim).
 let peekTimer = null;
 const clearPeek = () => {
@@ -643,6 +689,7 @@ const clearPeek = () => {
   boardList.querySelectorAll('.lb li.peek').forEach((l) => l.classList.remove('peek'));
 };
 boardList.addEventListener('click', (e) => {
+  if (brkFired) { brkFired = false; return; }
   const li = e.target.closest('.lb li');
   const was = li && li.classList.contains('peek');
   clearPeek();

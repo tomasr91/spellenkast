@@ -228,6 +228,19 @@ dialog.chart{width:min(440px,94vw);padding:16px 16px 14px}
 .chead h2{margin:0;font-size:20px;font-weight:600;color:var(--purple)}
 .chead .csub{flex:1;font-size:13px;color:var(--mute)}
 .chead .x{width:40px;height:40px;border:0;background:transparent;color:var(--mute);font-size:24px;cursor:pointer;margin:-10px -8px 0 0}
+.brk{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.brk li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:baseline}
+.brk .bn{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brk .bp{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+.brk .bb{grid-column:1/-1;height:8px;border-radius:4px;background:var(--well);overflow:hidden}
+.brk .bb i{display:block;height:100%;border-radius:4px;background:var(--mute);opacity:.45}
+.brk li.best .bb i{background:var(--purple);opacity:1}
+.brk li.best .bp{color:var(--purple)}
+.brk li.worst .bb i{background:var(--danger);opacity:.7}
+.brk li.worst .bp{color:var(--danger)}
+.brk li.miss .bn,.brk li.miss .bp{color:var(--mute);font-weight:400}
+.brkfoot{margin:14px 0 0;padding-top:10px;border-top:2px solid var(--edge);display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.brkfoot b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .bigchart{display:block;width:100%;height:auto}
 .bigchart .g{stroke:var(--edge);stroke-width:1}
 .bigchart .yl{font-size:10px;fill:var(--mute);text-anchor:end;font-family:Rubik,sans-serif}
@@ -370,6 +383,10 @@ input:focus{outline:none;border-color:var(--gold)}
   </form>
 </dialog>
 
+<dialog id="brkDlg" class="chart">
+  <div class="chead"><h2 id="brkTitle">Dagscore</h2><span class="csub" id="brkSub"></span><button type="button" class="x" id="brkClose" aria-label="Sluiten">×</button></div>
+  <div id="brkBody"></div>
+</dialog>
 <dialog id="chartDlg" class="chart">
   <div class="chead"><h2 id="chartTitle">Grafiek</h2><span class="csub" id="chartSub"></span><button type="button" class="x" id="chartClose" aria-label="Sluiten">×</button></div>
   <div id="chartBody"></div>
