@@ -666,6 +666,14 @@ const openBreakdown = async (pressed, day, self) => {
     const raw = (who) => { const r = who && rows.find((x) => x.player === who && x.game === k && ok(x)); return r ? Number(r.score) : null; };
     return { k, name: nameForKey(k), a: hideFor(player, k) && a !== null ? undefined : a, b: hideFor(other, k) ? null : b, sa: raw(player), sb: raw(other) };
   });
+  // dagscorepunten per spel (% × 10 / aantal spellen), zo afgerond dat ze optellen tot de dagscore
+  const n = items.length || 1;
+  [['a', 'pa', player], ['b', 'pb', other]].forEach(([f, to, who]) => {
+    const ex = [...keys].map((k) => (pctOf(who, k) || 0) * 10 / n), fl = ex.map(Math.floor);
+    let rest = Math.round(ex.reduce((t, v) => t + v, 0)) - fl.reduce((t, v) => t + v, 0);
+    ex.map((v, i) => [v - fl[i], i]).sort((x, y) => y[0] - x[0]).forEach(([, i]) => { if (rest > 0) { fl[i]++; rest--; } });
+    items.forEach((x, i) => { x[to] = fl[i]; });
+  });
   // meeste punten laten liggen bovenaan (niet gespeeld = alles laten liggen); verborgen onderaan
   const left = (x) => (x.a === undefined ? -1 : 100 - (x.a || 0));
   items.sort((x, y) => left(y) - left(x));
@@ -679,7 +687,7 @@ const openBreakdown = async (pressed, day, self) => {
     };
     const hasB = x.b !== null && x.b !== undefined;
     const aLow = !hasB || (x.a || 0) <= x.b;
-    const labs = (x.a !== null ? lab(x.a, x.sa, 'me', aLow && hasB) : '') + (hasB ? lab(x.b, x.sb, 'ot', !aLow) : '');
+    const labs = (x.a !== null ? lab(x.a, x.pa, 'me', aLow && hasB) : '') + (hasB ? lab(x.b, x.pb, 'ot', !aLow) : '');
     return `<li${x.a === null ? ' class="miss"' : ''}><span class="bn">${esc(x.name)}</span><span class="bb"><i style="width:${x.a || 0}%"></i>${mark}</span><span class="bl">${labs}</span></li>`;
   }).join('') + '</ul>';
 };
