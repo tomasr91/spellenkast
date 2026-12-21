@@ -646,23 +646,38 @@ const openBreakdown = async (player, day) => {
   brkDlg.showModal();
   let rows;
   try { rows = await loadScores(p.group, day); } catch (e) { $('brkBody').innerHTML = '<p class="none">Kon de scores niet ophalen.</p>'; return; }
-  const keys = new Set([...activeOn(day), ...rows.filter((r) => r.score !== null && maxForKey(r.game)).map((r) => r.game)]);
-  const hideOther = day === dayStr() && player !== p.name;
+  const ok = (r) => r.score !== null && r.score !== undefined && maxForKey(r.game);
+  const keys = new Set([...activeOn(day), ...rows.filter(ok).map((r) => r.game)]);
+  // tegenstander: de ander die die dag speelde
+  const other = [...new Set(rows.filter(ok).map((r) => r.player))].find((n) => n !== player) || null;
+  const today = day === dayStr();
+  const pctOf = (who, k) => {
+    const r = rows.find((x) => x.player === who && x.game === k && ok(x));
+    return r ? Math.min(Number(r.score) / maxForKey(k), 1) * 100 : null;
+  };
+  // vandaag: scores van een ander zie je pas als je dat spel zelf gespeeld hebt
+  const hid = (k) => today && !iPlayed(k) && [player, other].some((n) => n && n !== p.name && pctOf(n, k) !== null);
+  const pc = (v) => (v === null ? '–' : Math.round(v) + '%');
+  if (!other) {
+    $('brkBody').innerHTML = '<p class="none">Niemand anders speelde die dag.</p>';
+    return;
+  }
   const items = [...keys].map((k) => {
-    const r = rows.find((x) => x.player === player && x.game === k && x.score !== null && x.score !== undefined);
-    const max = maxForKey(k);
-    const pct = r && max ? Math.min(Number(r.score) / max, 1) * 100 : null;
-    return { k, name: nameForKey(k), pct, hidden: hideOther && pct !== null && !iPlayed(k) };
-  }).sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1));
-  const shown = items.filter((x) => x.pct !== null && !x.hidden);
-  const hi = shown.length > 1 ? shown[0].pct : null, lo = shown.length > 1 ? shown[shown.length - 1].pct : null;
-  $('brkBody').innerHTML = '<ul class="brk">' + items.map((x) => {
-    const cls = x.pct === null ? 'miss' : x.hidden ? '' : hi !== lo && x.pct === hi ? 'best' : hi !== lo && x.pct === lo ? 'worst' : '';
-    const val = x.pct === null ? 'niet gespeeld' : x.hidden ? HIDDEN : Math.round(x.pct) + '%';
-    const w = x.pct === null || x.hidden ? 0 : x.pct;
-    return `<li class="${cls}"><span class="bn">${esc(x.name)}</span><span class="bp">${val}</span><span class="bb"><i style="width:${w}%"></i></span></li>`;
+    const a = pctOf(player, k), b = pctOf(other, k);
+    const none = a === null && b === null;
+    return { k, name: nameForKey(k), a, b, none, hidden: !none && hid(k), d: (a || 0) - (b || 0) };
+  }).sort((x, y) => (x.none || x.hidden) - (y.none || y.hidden) || y.d - x.d);
+  const span = Math.max(20, ...items.filter((x) => !x.none && !x.hidden).map((x) => Math.abs(x.d)));
+  $('brkBody').innerHTML = `<div class="tug-head"><b class="l">${esc(player)}</b><b class="r">${esc(other)}</b></div><ul class="tug">` + items.map((x) => {
+    if (x.none) return `<li class="miss"><span class="tn">${esc(x.name)}</span><span class="td">niet gespeeld</span></li>`;
+    if (x.hidden) return `<li class="miss"><span class="tn">${esc(x.name)}</span><span class="td">${HIDDEN}</span></li>`;
+    const d = Math.round(x.d), w = Math.abs(x.d) / span * 50;
+    const side = d > 0 ? 'l' : d < 0 ? 'r' : '';
+    return `<li class="${side}"><span class="tn">${esc(x.name)}</span><span class="td">${d === 0 ? 'gelijk' : (d > 0 ? '+' : '−') + Math.abs(d)}</span>`
+      + `<span class="tp">${pc(x.a)}</span><span class="tb"><i style="width:${w}%"></i></span><span class="tp">${pc(x.b)}</span></li>`;
   }).join('') + '</ul>';
 };
+
 $('brkClose').addEventListener('click', () => brkDlg.close());
 brkDlg.addEventListener('click', (e) => { if (e.target === brkDlg) brkDlg.close(); });
 let brkLp = null, brkFired = false;
