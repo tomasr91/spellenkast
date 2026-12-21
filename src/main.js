@@ -657,7 +657,6 @@ const openBreakdown = async (player, day) => {
   };
   // vandaag: scores van een ander zie je pas als je dat spel zelf gespeeld hebt
   const hid = (k) => today && !iPlayed(k) && [player, other].some((n) => n && n !== p.name && pctOf(n, k) !== null);
-  const pc = (v) => (v === null ? '–' : Math.round(v) + '%');
   if (!other) {
     $('brkBody').innerHTML = '<p class="none">Niemand anders speelde die dag.</p>';
     return;
@@ -674,7 +673,7 @@ const openBreakdown = async (player, day) => {
     const d = Math.round(x.d), w = Math.abs(x.d) / span * 50;
     const side = d > 0 ? 'l' : d < 0 ? 'r' : '';
     return `<li class="${side}"><span class="tn">${esc(x.name)}</span><span class="td">${d === 0 ? 'gelijk' : (d > 0 ? '+' : '−') + Math.abs(d)}</span>`
-      + `<span class="tp">${pc(x.a)}</span><span class="tb"><i style="width:${w}%"></i></span><span class="tp">${pc(x.b)}</span></li>`;
+      + `<span class="tb"><i style="width:${w}%"></i></span></li>`;
   }).join('') + '</ul>';
 };
 
