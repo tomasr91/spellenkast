@@ -658,36 +658,18 @@ const openBreakdown = async (player, day) => {
     return r ? Math.min(Number(r.score) / maxForKey(k), 1) * 100 : null;
   };
   // vandaag: scores van een ander zie je pas als je dat spel zelf gespeeld hebt
-  const hid = (k) => today && !iPlayed(k) && [player, other].some((n) => n && n !== p.name && pctOf(n, k) !== null);
+  const hideFor = (who, k) => today && who && who !== p.name && !iPlayed(k);
   const items = [...keys].map((k) => {
     const a = pctOf(player, k), b = pctOf(other, k);
-    const none = a === null && b === null;
-    const raw = (who) => { if (!who) return null; const r = rows.find((x) => x.player === who && x.game === k && ok(x)); return r ? Number(r.score) : null; };
-    return { k, name: nameForKey(k), a, b, sa: raw(player), sb: raw(other), none, hidden: !none && hid(k), d: (a || 0) - (b || 0) };
+    return { k, name: nameForKey(k), a: hideFor(player, k) && a !== null ? undefined : a, b: hideFor(other, k) ? null : b };
   });
-  // zelfde volgorde als op Spellen; verwijderde spellen achteraan
-  const pos = (k) => { const i = games.findIndex((g) => gameKey(g) === k); return i < 0 ? 999 : i; };
-  items.sort((x, y) => pos(x.k) - pos(y.k));
-  // dagscore = gemiddeld % × 10; elk spel draagt (a − b) × 10 / n bij aan het verschil
-  const n = items.length || 1;
-  const total = (f) => Math.round(items.reduce((t, x) => t + (x[f] || 0), 0) * 10 / n);
-  // punten per spel afronden zodat ze precies optellen tot de dagscore (grootste rest eerst)
-  ['a', 'b'].forEach((f) => {
-    const ex = items.map((x) => (x[f] || 0) * 10 / n), fl = ex.map(Math.floor);
-    let rest = total(f) - fl.reduce((t, v) => t + v, 0);
-    ex.map((v, i) => [v - fl[i], i]).sort((p, q) => q[0] - p[0]).forEach(([, i]) => { if (rest > 0) { fl[i]++; rest--; } });
-    items.forEach((x, i) => { x['p' + f] = fl[i]; });
-  });
-  $('brkBody').innerHTML = `<div class="tug-head"><span class="l"><b>${esc(player)}</b> ${nf(total('a'))}</span><span class="r">${other ? `${nf(total('b'))} <b>${esc(other)}</b>` : ''}</span></div><ul class="tug">` + items.map((x) => {
-    const sc = (v, hide) => (hide ? HIDDEN : v === null ? '–' : nf(v));
-    // punten = bijdrage aan de dagscore: percentage × 10 / aantal spellen
-    const pt = (pct, raw, right, pts) => { if (pct === null) return '–'; const v = `<b>${nf(pts)}</b>`, r = `<small>${nf(raw)}</small>`; return right ? r + ' ' + v : v + ' ' + r; };
-    if (x.none) return `<li class="miss"><span class="tv">–</span><span class="tn">${esc(x.name)}</span><span class="tv">–</span></li>`;
-    if (x.hidden) return `<li class="miss"><span class="tv">${sc(x.sa, player !== p.name)}</span><span class="tn">${esc(x.name)}</span><span class="tv">${sc(x.sb, other !== p.name)}</span><span class="tb"></span></li>`;
-    const w = Math.min(Math.abs(x.d), 100) / 2; // volle halve balk = 100% tegen 0%
-    const side = x.d > 0.5 ? 'l' : x.d < -0.5 ? 'r' : '';
-    return `<li class="${side}"><span class="tv">${pt(x.a, x.sa, false, x.pa)}</span><span class="tn">${esc(x.name)}</span><span class="tv">${pt(x.b, x.sb, true, x.pb)}</span>`
-      + `<span class="tb"><i style="width:${w}%"></i></span></li>`;
+  // meeste punten laten liggen bovenaan (niet gespeeld = alles laten liggen); verborgen onderaan
+  const left = (x) => (x.a === undefined ? -1 : 100 - (x.a || 0));
+  items.sort((x, y) => left(y) - left(x));
+  $('brkBody').innerHTML = (other ? `<p class="lk"><i></i>${esc(other)}</p>` : '') + '<ul class="lft">' + items.map((x) => {
+    const mark = x.b !== null && x.b !== undefined ? `<s style="left:${x.b}%"></s>` : '';
+    if (x.a === undefined) return `<li class="miss"><span class="bn">${esc(x.name)}</span><span class="bb">${HIDDEN}</span></li>`;
+    return `<li${x.a === null ? ' class="miss"' : ''}><span class="bn">${esc(x.name)}</span><span class="bb"><i style="width:${x.a || 0}%"></i>${mark}</span></li>`;
   }).join('') + '</ul>';
 };
 
