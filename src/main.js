@@ -638,8 +638,9 @@ const showBoard = async () => {
 // Dagscore ingedrukt houden: per spel welk percentage van de max je haalde.
 const brkDlg = $('brkDlg');
 const nameForKey = (k) => (games.find((g) => gameKey(g) === k) || DEFAULT.find((g) => gameKey(g) === k) || rowFor(k) || {}).name || k;
-const openBreakdown = async (player, day) => {
+const openBreakdown = async (_pressed, day) => {
   const p = getProfile(); if (!p) return;
+  const player = p.name; // altijd jezelf, met de ander als streepje
   $('brkTitle').textContent = player;
   $('brkSub').textContent = new Date(day + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
   $('brkBody').innerHTML = '<p class="none">Laden…</p>';
