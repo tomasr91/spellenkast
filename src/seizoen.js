@@ -1,7 +1,6 @@
 // Feestdagen door het jaar. Op andere dagen doet dit bestand niets. Uiterlijk per dag: feestdagen.js.
 // window.seizoen (bovenin index.html) bepaalt welke dag het is; data-season op <html> stuurt de opmaak.
 import { confetti, reduceMotion } from './fx.js';
-import { isDemo } from './scores.js';
 import { FEEST } from './feestdagen.js';
 import { randVoor } from './rand.js';
 
@@ -105,12 +104,10 @@ const vuurwerk = (c, duur, tempo, stop = () => false) => {
 
 // ---- 1 januari: de eerste keer openen kort vuurwerk en een wens over de app heen; de app blijft gewoon te bedienen ----
 const GEZIEN = 'quickplay-nieuwjaar';
-let introOpen = false, demoGezien = false;
+let introOpen = false, alGezien = false;
 const intro = () => {
   if (nu() !== 'nieuwjaar' || introOpen || document.hidden || document.querySelector('dialog[open]')) return;
-  if (isDemo) { if (demoGezien) return; demoGezien = true; } else {
-    try { if (localStorage.getItem(GEZIEN) === String(volgendJaar())) return; localStorage.setItem(GEZIEN, String(volgendJaar())); } catch (e) { if (demoGezien) return; demoGezien = true; }
-  }
+  try { if (localStorage.getItem(GEZIEN) === String(volgendJaar())) return; localStorage.setItem(GEZIEN, String(volgendJaar())); } catch (e) { if (alGezien) return; alGezien = true; }
   introOpen = true;
   const el = document.createElement('div');
   el.className = 'nieuwjaar';
@@ -141,12 +138,9 @@ const telAf = () => {
 };
 
 // ---- Dag bijhouden: ook als de app open blijft staan of uit de achtergrond terugkomt ----
-const DEMO_KEUZE = 'quickplay-demo-feestdag';
-let demoKeuze = 'pasen';
-if (isDemo) { try { demoKeuze = localStorage.getItem(DEMO_KEUZE) ?? demoKeuze; } catch (e) {} }
 export const startSeizoen = (opnieuw) => {
   const check = () => {
-    const s = isDemo ? demoKeuze : window.seizoen(new Date());
+    const s = window.seizoen(new Date());
     if (s !== nu()) { if (s) root.dataset.season = s; else delete root.dataset.season; zetHoed(); achtergrond(); opnieuw(); }
     telAf();
     intro();
@@ -165,11 +159,4 @@ export const startSeizoen = (opnieuw) => {
     else { vlaag = 1; if (deeltjes.length < 400) for (let i = 0; i < 70; i++) deeltjes.push(deeltje(true, true)); }
     logo.classList.remove('wiebel'); void logo.offsetWidth; logo.classList.add('wiebel');
   });
-  if (isDemo) { // alleen in het voorbeeld: feestdag kiezen
-    const rij = document.createElement('div'); rij.className = 'srow';
-    rij.innerHTML = 'Voorbeeld van<select class="themesel" id="demoSeizoen" aria-label="Voorbeeld van">' + Object.entries(FEEST).map(([k, f]) => `<option value="${k}">${f.naam}</option>`).join('') + '<option value="">Gewone dag</option></select>';
-    document.getElementById('themeRow').after(rij);
-    const sel = rij.lastElementChild; sel.value = demoKeuze;
-    sel.addEventListener('change', () => { demoKeuze = sel.value; demoGezien = false; try { localStorage.setItem(DEMO_KEUZE, demoKeuze); } catch (e) {} document.getElementById('remDlg').close(); check(); });
-  }
 };
