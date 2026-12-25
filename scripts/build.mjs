@@ -18,7 +18,7 @@ await build({
 
 if (demo) {
   // omschrijving voor de voorbeeldpagina (niet in de app zelf)
-  const about = 'Voorbeeld van Quickplay, een app die korte dagelijkse webspelletjes verzamelt en scores van twee spelers bijhoudt: spellenlijst met dagscore, top 5 per spel en onderlinge stand. Met voorbeeldgegevens. Opent met het nieuwjaarsthema: vuurwerk, champagneglazen en een feesthoedje; via Instellingen ook kerst of een gewone dag.';
+  const about = 'Voorbeeld van Quickplay, een app die korte dagelijkse webspelletjes verzamelt en scores van twee spelers bijhoudt: spellenlijst met dagscore, top 5 per spel en onderlinge stand. Met voorbeeldgegevens. Opent met het nieuwjaarsthema: kort vuurwerk, een slinger met sterren en een glitterhoed; via Instellingen ook kerst of een gewone dag.';
   const html = readFileSync('www/index.html', 'utf8').replace('</title>', `</title>\n<meta name="claude:search" content="${about}">`);
   writeFileSync('preview/index.html', html);
   mkdirSync('preview/fonts', { recursive: true });
