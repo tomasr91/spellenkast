@@ -41,7 +41,11 @@ export const lampjes = (items, dag) => {
 export const startSneeuw = () => {
   if (!isKerst()) return;
   const c = document.getElementById('sneeuw'), ctx = c.getContext('2d');
-  let W, H, dpr, vlokken = [], vlaag = 0;
+  let W, H, dpr, vlokken = [], vlaag = 0, kleur = '#fff';
+  const leesKleur = () => { kleur = getComputedStyle(document.documentElement).getPropertyValue('--vlok').trim() || '#fff'; };
+  leesKleur();
+  // wisselen tussen licht en donker: vlokken kleuren mee
+  new MutationObserver(() => { leesKleur(); if (reduceMotion()) teken(0); }).observe(document.documentElement, { attributeFilter: ['data-theme'] });
   const vlok = (boven, extra) => {
     const z = Math.random(); // 0 = ver weg (klein, traag), 1 = dichtbij
     return { x: Math.random() * W, y: boven ? -10 - Math.random() * (extra ? 160 : 20) : Math.random() * H, r: 1.1 + z * 2.3, v: 14 + z * 26,
@@ -55,7 +59,7 @@ export const startSneeuw = () => {
   const teken = (t) => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = kleur;
     for (const q of vlokken) { ctx.globalAlpha = q.a; ctx.beginPath(); ctx.arc(q.x + Math.sin(t * q.w + q.f) * q.s, q.y, q.r, 0, 6.3); ctx.fill(); }
   };
   maat();
