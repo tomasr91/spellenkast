@@ -3,9 +3,29 @@
 import { confetti, reduceMotion } from './fx.js';
 import { isDemo } from './scores.js';
 import { FEEST } from './feestdagen.js';
+import { randVoor } from './rand.js';
 
 const root = document.documentElement;
 const nu = () => root.dataset.season || '';
+// Versiering: 'slinger' onder het logo, of 'kaart' (figuurtje per spelkaart en een rand op het bovenste blok)
+let versiering = 'slinger';
+if (isDemo) { versiering = 'kaart'; try { versiering = localStorage.getItem('quickplay-demo-versiering') || versiering; } catch (e) {} }
+root.dataset.versiering = versiering;
+const opKaart = () => !!nu() && versiering === 'kaart';
+
+// ---- Figuurtje op een spelkaart: in kleur zodra je dat spel gespeeld hebt ----
+let kaartVorige = null;
+export const figuurtjes = (items, dag) => {
+  const v = kaartVorige, net = (x) => v && dag && v.dag === dag && x.aan && v.aan[x.key] === false;
+  const uit = items.map((x, i) => {
+    if (!opKaart()) return '';
+    const { kleuren, hanger, midden = -1 } = FEEST[nu()];
+    return `<span class="fig" role="img" aria-label="${x.aan ? 'gespeeld' : 'nog niet gespeeld'}"><svg viewBox="-12 ${midden} 24 24"><g class="lamp${x.aan ? ' aan' : ''}${net(x) ? ' net' : ''}" style="--i:${i};--kl:${kleuren[i % kleuren.length]}">${hanger}</g></svg></span>`;
+  });
+  kaartVorige = { dag, aan: Object.fromEntries(items.map((x) => [x.key, x.aan])) };
+  return uit;
+};
+export const rand = () => (opKaart() ? randVoor(nu(), document.getElementById('app').clientWidth - 2 * parseFloat(getComputedStyle(document.getElementById('app')).paddingLeft)) : '');
 const twee = (n) => String(n).padStart(2, '0');
 const volgendJaar = () => { const d = new Date(); return d.getFullYear() + (d.getMonth() === 11 ? 1 : 0); };
 const totMiddernacht = () => { const d = new Date(); return Math.max(0, Math.ceil((new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d) / 1000)); };
@@ -17,11 +37,11 @@ export const wens = () => (nu() === 'oudjaar' ? aftelTekst() : nu() ? FEEST[nu()
 let vorige = null; // stand van de vorige keer, om alleen het nieuwe lampje te animeren
 export const lampjes = (items, dag) => {
   const el = document.getElementById('lampjes'), s = nu();
-  if (!s) { el.innerHTML = ''; return; }
+  if (!s || versiering !== 'slinger') { el.innerHTML = ''; el.hidden = true; return; }
   el.hidden = !items.length;
   const W = root.clientWidth;
   const n = items.length, aan = items.filter((x) => x.aan).length;
-  const net = (x) => vorige && vorige.dag === dag && x.aan && vorige.aan[x.key] === false;
+  const net = (x) => vorige && dag && vorige.dag === dag && x.aan && vorige.aan[x.key] === false;
   const cls = (x) => `${x.aan ? ' aan' : ''}${net(x) ? ' net' : ''}`;
   const bogen = Math.max(2, Math.round(W / 260)), diep = 9, top = 3;
   const y = (x) => { const f = (x / W * bogen) % 1; return top + 4 * diep * f * (1 - f); };
@@ -169,7 +189,7 @@ if (isDemo) { try { demoKeuze = localStorage.getItem(DEMO_KEUZE) ?? demoKeuze; }
 export const startSeizoen = (opnieuw) => {
   const check = () => {
     const s = isDemo ? demoKeuze : window.seizoen(new Date());
-    if (s !== nu()) { if (s) root.dataset.season = s; else delete root.dataset.season; vorige = null; zetHoed(); achtergrond(); opnieuw(); }
+    if (s !== nu()) { if (s) root.dataset.season = s; else delete root.dataset.season; vorige = kaartVorige = null; zetHoed(); achtergrond(); opnieuw(); }
     telAf();
     intro();
   };
@@ -191,6 +211,11 @@ export const startSeizoen = (opnieuw) => {
     const rij = document.createElement('div'); rij.className = 'srow';
     rij.innerHTML = 'Voorbeeld van<select class="themesel" id="demoSeizoen" aria-label="Voorbeeld van">' + Object.entries(FEEST).map(([k, f]) => `<option value="${k}">${f.naam}</option>`).join('') + '<option value="">Gewone dag</option></select>';
     document.getElementById('themeRow').after(rij);
+    const rij2 = document.createElement('div'); rij2.className = 'srow';
+    rij2.innerHTML = 'Versiering<select class="themesel" id="demoVersiering" aria-label="Versiering"><option value="kaart">Op de kaarten</option><option value="slinger">Slinger</option></select>';
+    rij.after(rij2);
+    const s2 = rij2.lastElementChild; s2.value = versiering;
+    s2.addEventListener('change', () => { versiering = root.dataset.versiering = s2.value; try { localStorage.setItem('quickplay-demo-versiering', versiering); } catch (e) {} document.getElementById('remDlg').close(); opnieuw(); });
     const sel = rij.lastElementChild; sel.value = demoKeuze;
     sel.addEventListener('change', () => { demoKeuze = sel.value; demoGezien = false; try { localStorage.setItem(DEMO_KEUZE, demoKeuze); } catch (e) {} document.getElementById('remDlg').close(); check(); });
   }

@@ -388,6 +388,16 @@ input:focus{outline:none;border-color:var(--gold)}
 @keyframes nj-pop{from{opacity:0;transform:scale(.6)}}
 @media(max-width:400px){#hoed{left:calc(var(--l)*.85);top:calc(var(--t)*.86);width:calc(var(--b)*.86);height:calc(var(--h)*.86)}[data-season=nieuwjaar] .logo .hoed{left:-12px;top:-17px;width:39px;height:31px}}
 @media(prefers-reduced-motion:reduce){.lamp *,#hoed,.logo .hoed,.fonkel,.nieuwjaar p *{animation:none!important}}
+/* Versiering op de kaarten in plaats van de slinger */
+[data-season][data-versiering=kaart] header{padding-bottom:20px}
+[data-season] .daybar,[data-season] .lb.wide{position:relative;overflow:visible}
+.rand{position:absolute;left:-1px;top:-21px;width:calc(100% + 2px);height:56px;pointer-events:none;overflow:visible;z-index:1}
+.rand .gloed,.rand .draad,.fig .gloed,.fig .draad{display:none}
+.fig{position:absolute;z-index:1;top:1px;left:calc(var(--art) - 9px);width:32px;height:32px;border-radius:50%;background:var(--card);border:1px solid var(--edge);display:grid;place-items:center;pointer-events:none;--art:128px}
+.fig svg{width:25px;height:25px;overflow:visible}
+.editing .fig{display:none}
+@media(max-width:400px){.fig{--art:120px}}
+@media(max-width:380px){.fig{--art:104px}}
 </style>
 </head>
 <body>

@@ -22,7 +22,7 @@ export const FEEST = {
     hoed: { b: 38, h: 30, l: 4, t: -22, r: 0, achter: true, svg: '<svg viewBox="0 0 48 38"><g stroke="#bfa6cf" stroke-width="1.6" stroke-linejoin="round"><path fill="#fffdf8" d="M12 38C3 24 3 5 11 2 19 1 23 20 22 38Z"/><path fill="#fffdf8" d="M26 38C25 24 27 6 35 4 41 3 47 9 46 17 45 21 41 20 39 17 38 24 37 31 36 38Z"/></g><path fill="#f3a5b7" d="M14 36C8 24 8 9 12 6 16 7 19 22 18 36ZM29.5 36C29 24 31 11 35 8.5 37 9 36 13 35.5 17 35 24 34 30 33 36Z"/><path fill="#e2d3ea" d="M35 4C41 3 47 9 46 17 45 21 41 20 39 17 38.5 11 37 7 35 4Z"/></svg>' }
   },
   koningsdag: {
-    naam: 'Koningsdag', wens: 'Fijne Koningsdag', kleuren: ['#f47b16', '#c4283a', '#f47b16', '#2c55a5'],
+    naam: 'Koningsdag', midden: -4, wens: 'Fijne Koningsdag', kleuren: ['#f47b16', '#c4283a', '#f47b16', '#2c55a5'],
     hanger: '<circle class="gloed" cy="10" r="12"/><g class="peer"><path d="M-8.5 0H8.500L0 18.500Z"/><path d="M-8.5 0H8.500L7.2 2.800H-7.200Z" fill="#fff" opacity=".35"/></g>',
     hoed: { b: 42, h: 31, l: -13, t: -18, r: -22, svg: '<svg viewBox="0 0 54 40"><path fill="#f47b16" d="M6 32 3 11 15 20 27 5 39 20 51 11 48 32Z"/><path fill="#d95f05" d="M39 20 51 11 48 32H36Z"/><path fill="#ffc23d" d="M5 30Q27 35 49 30L48 38Q27 42.5 6 38Z"/><g fill="#ffc23d"><circle cx="3.5" cy="10" r="3.4"/><circle cx="27" cy="4.5" r="4"/><circle cx="50.5" cy="10" r="3.4"/></g><g fill="#2c55a5"><circle cx="15" cy="36" r="2"/><circle cx="39" cy="36" r="2"/></g><circle cx="27" cy="37" r="2.3" fill="#c4283a"/></svg>' }
   },

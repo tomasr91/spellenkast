@@ -28,7 +28,7 @@ import { getReminders, setReminders, ensurePermission, reschedule } from './remi
 import { esc, nf } from './util.js';
 import { bigChart } from './chart.js';
 import { confetti, reduceMotion } from './fx.js';
-import { wens, lampjes, startSeizoen } from './seizoen.js';
+import { wens, lampjes, figuurtjes, rand, startSeizoen } from './seizoen.js';
 import { makeBackup } from './backup.js';
 import { checkForUpdate, openDownload, versionLabel } from './update.js';
 const ICON_CHECK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
@@ -75,7 +75,7 @@ let editing = false;
 const hash = (s) => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
 const GRIP = '<svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><circle cx="6" cy="4" r="1.6"/><circle cx="12" cy="4" r="1.6"/><circle cx="6" cy="9" r="1.6"/><circle cx="12" cy="9" r="1.6"/><circle cx="6" cy="14" r="1.6"/><circle cx="12" cy="14" r="1.6"/></svg>';
 
-const card = (g, i) => {
+const card = (g, i, fig = '') => {
   const m = metaFor(g);
   const bg = m ? m.bg : TINTS[hash(g.name + g.url) % TINTS.length];
   const ini = esc((g.name.trim()[0] || '?').toUpperCase());
@@ -84,7 +84,7 @@ const card = (g, i) => {
     : `<img class="icon" src="${esc(faviconFor(g))}" alt="" loading="lazy" data-ini="${ini}">`;
   return `<div class="card" role="button" tabindex="0" data-idx="${i}" aria-label="Speel ${esc(g.name)}">`
     + `<button class="del" type="button" data-del="${i}" aria-label="Verwijder ${esc(g.name)}">×</button>`
-    + `<div class="art" style="--pbg:${bg}">${img}</div>`
+    + `<div class="art" style="--pbg:${bg}">${img}</div>${fig}`
     + `<div class="info"><span class="name">${g.isNew ? '<span class="newtag">Nieuw</span>' : ''}${esc(g.name)}${g.isNew && g.addedBy ? `<span class="newby">van ${esc(g.addedBy)}</span>` : ''}</span>${cardStats(g)}${myScoreBtn(g, i)}</div>`
     + `<span class="grip" data-grip aria-label="Versleep ${esc(g.name)}">${GRIP}</span></div>`;
 };
@@ -221,7 +221,7 @@ const SNEEUWKAP = '<svg class="kap" viewBox="0 0 356 20" preserveAspectRatio="no
 const renderLampjes = () => {
   const p = getProfile(), day = board.hidden ? shownDay : dayStr(), rows = board.hidden ? shownRows() : todayRows();
   const toen = activeOn(day); // eerdere dag: alleen de spellen die toen in de lijst stonden
-  lampjes(games.filter((g) => day === dayStr() || !maxFor(g) || toen.includes(gameKey(g))).map((g) => { const key = gameKey(g); return { key, aan: !p || rows.some((r) => r.player === p.name && r.game === key && r.score !== null && r.score !== undefined) }; }), day);
+  lampjes(games.filter((g) => day === dayStr() || !maxFor(g) || toen.includes(gameKey(g))).map((g) => { const key = gameKey(g); return { key, aan: !p || rows.some((r) => r.player === p.name && r.game === key && r.score !== null && r.score !== undefined) }; }), day === dayStr() ? day : '');
 };
 window.addEventListener('resize', () => renderLampjes());
 const renderDayBar = () => {
@@ -237,7 +237,7 @@ const renderDayBar = () => {
   // dagscore is altijd zichtbaar (geen spoilerregel); alleen scores per spel worden verborgen
   const open = true;
   bar.classList.toggle('final', done && open);
-  bar.innerHTML = SNEEUWKAP + dayNav() + (list.length
+  bar.innerHTML = SNEEUWKAP + rand() + dayNav() + (list.length
     ? '<div class="dp">' + list.map((x) => {
         const mine = x.name === p.name;
         if (!open && !mine) return `<div class="dpl"><b>${esc(x.name)}</b><i>${HIDDEN}</i></div>`;
@@ -332,7 +332,9 @@ const render = () => {
   app.classList.toggle('manual', editing);
   grid.classList.toggle('editing', editing);
   // Spel toevoegen staat alleen in Bewerken (via Instellingen)
-  grid.innerHTML = games.map(card).join('')
+  const me = getProfile(), mijn = shownRows();
+  const figs = figuurtjes(games.map((g) => { const key = gameKey(g); return { key, aan: !me || mijn.some((r) => r.player === me.name && r.game === key && r.score !== null && r.score !== undefined) }; }), isToday() ? shownDay : ''); // dag leeg = niets animeren
+  grid.innerHTML = games.map((g, i) => card(g, i, figs[i])).join('')
     + (editing ? '<button class="add" type="button" id="addBtn"><span>+</span>Spel toevoegen</button>' : '');
   renderDayBar();
 };
@@ -632,7 +634,7 @@ const showBoard = async () => {
   const row = (r, i, val, hide, brk) => `<li class="${r.player === p.name ? 'me' : ''}${r.day === today ? ' today' : ''}" data-day="${esc(fmtDay(r.day))}"${brk ? ` data-brk="${esc(r.player + '|' + r.day)}"` : ''}${r.day === today ? ' title="Vandaag gehaald"' : ''}><span class="rk">${i + 1}</span><span class="pn">${esc(r.player)}</span><span class="sc">${hide ? HIDDEN : val}</span></li>`;
   const spoil = (r, k) => !!k && r.day === today && r.player !== p.name && !iPlayed(k); // dagscore nooit verbergen
   // brede tegel bovenaan: hoogste dagscores ooit
-  const dayTile = `<div class="lb wide">${SNEEUWKAP}<h3><span class="gt">Dagscore</span><span class="gd"></span></h3>` + (dayTop.length
+  const dayTile = `<div class="lb wide">${SNEEUWKAP}${rand()}<h3><span class="gt">Dagscore</span><span class="gd"></span></h3>` + (dayTop.length
     ? '<ol>' + dayTop.map((r, i) => row(r, i, nf(r.day_score), spoil(r, null), true)).join('') + '</ol>'
     : '<p class="none">Nog geen dagscores</p>') + '</div>';
   // zelfde volgorde als de Spellen-tab
@@ -1150,7 +1152,7 @@ const showUpdate = async () => {
 };
 $('appVersion').textContent = 'Quickplay ' + versionLabel();
 
-startSeizoen(() => renderDayBar());
+startSeizoen(() => { if (!drag) render(); if (!board.hidden) showBoard(); });
 updateBell();
 refreshGameMax();
 refreshHome();
