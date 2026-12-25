@@ -331,17 +331,16 @@ input:focus{outline:none;border-color:var(--gold)}
 .editing .myscore{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .editing .info{flex-direction:column;align-items:flex-start;gap:2px}
 .editing .info .name{flex:none;width:100%}
-/* Feestdagen (zie src/seizoen.js). Kerst, 24 t/m 26 dec: gewone kleuren van de app, met muts op het logo, lampjes, sneeuw */
-#sneeuw,#lampjes,.muts,.hoed{display:none}
+/* Feestdagen (zie src/seizoen.js). Kerst, 24 t/m 26 dec: gewone kleuren van de app, met muts op het logo en sneeuw */
+#sneeuw,.muts,.hoed{display:none}
 :root[data-season]{--draad:#6f5a8a;--goud:#e3a21a;--uit:.3;--gl:.28}
 :root[data-season][data-theme=dark]{--draad:#6a5d78;--goud:#ffc23d;--uit:.28;--gl:.4}
-[data-season] #lampjes:not([hidden]){display:block;height:36px;margin:0 calc(50% - 50vw);pointer-events:none}
 [data-season] .logo{isolation:isolate}
 #hoed{position:absolute;left:var(--l);top:var(--t);width:var(--b);height:var(--h);transform:rotate(var(--r));transform-origin:55% 90%}
 #hoed svg{display:block;width:100%;height:100%;overflow:visible}
 .logo.wiebel #hoed{animation:wiebel2 .7s ease-out}
 @keyframes wiebel2{20%{transform:rotate(calc(var(--r) - 14deg))}45%{transform:rotate(calc(var(--r) + 11deg))}70%{transform:rotate(calc(var(--r) - 6deg))}}
-.snuit{fill:#4a2208;opacity:.5}.lamp.aan .snuit{fill:#ffe27a;opacity:1}
+.snuit{fill:#ffe27a}
 [data-season=oudjaar] .dnav span{font-variant-numeric:tabular-nums}
 .nieuwjaar.aftel p b{animation:nj-pop .25s ease-out;font-size:4.2em;line-height:1;font-variant-numeric:tabular-nums}
 :root[data-season=kerst]{--snow:#fff;--snow2:#d8cfe0;--vlok:#c9bdd6;--draad:#4a4468;--rood:#d23a48;--goud:#eaa91f;--groen:#2f9b74;--paars:#7a46b8;--uit:.32;--gl:.26}
@@ -351,19 +350,7 @@ input:focus{outline:none;border-color:var(--gold)}
 [data-season=kerst] .logo .muts{display:block;position:absolute;left:-11px;top:-17px;width:42px;height:34px;transform:rotate(-24deg);transform-origin:60% 85%;overflow:visible}
 [data-season=kerst] .logo.wiebel .muts{animation:wiebel .7s ease-out}
 @keyframes wiebel{20%{transform:rotate(-40deg)}45%{transform:rotate(-12deg)}70%{transform:rotate(-30deg)}}
-[data-season] header{padding-bottom:6px}
-[data-season=kerst] #lampjes:not([hidden]){display:block;height:42px;margin:0 calc(50% - 50vw);pointer-events:none}
-#lampjes svg{display:block;overflow:visible}
-.draad{fill:none;stroke:var(--draad);stroke-width:1.5}
-.lamp .fit{fill:var(--draad)}
-.lamp .peer{fill:var(--kl);opacity:var(--uit)}
-.lamp .glans{fill:none;stroke:#fff;stroke-width:1.4;stroke-linecap:round;opacity:.35}
-.lamp .gloed{fill:var(--kl);opacity:0;filter:blur(4px)}
-.lamp.aan .peer{opacity:1}.lamp.aan .glans{opacity:.75}.lamp.aan .gloed{opacity:var(--gl)}
-.lamp.net .peer,.lamp.net .gloed{animation:floep .9s linear}
-@keyframes floep{0%,18%,34%{opacity:.1}10%,26%{opacity:1}}
-#lampjes.alles .lamp .peer,#lampjes.alles .lamp .gloed{animation:twinkel 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*-.8s)}
-@keyframes twinkel{50%{opacity:.18}}
+.lamp .peer{fill:var(--kl)}
 /* sneeuw op het bovenste blok en op de tabbalk */
 [data-season=kerst] .lb.wide{overflow:visible;position:relative}
 .kap{display:none}
@@ -373,8 +360,8 @@ input:focus{outline:none;border-color:var(--gold)}
 .kap .k2{fill:var(--snow2)}.kap .k1{fill:var(--snow)}
 [data-season=kerst] .daybar{position:relative}
 @media(max-width:400px){[data-season=kerst] .logo .muts{left:-10px;top:-15px;width:36px;height:29px}}
-@media(prefers-reduced-motion:reduce){.lamp *,.logo .muts{animation:none!important}}
-/* Nieuwjaar, 1 jan: glitterhoed, slinger met gouden sterren, kort vuurwerk bij de eerste keer openen */
+@media(prefers-reduced-motion:reduce){.logo .muts{animation:none!important}}
+/* Nieuwjaar, 1 jan: glitterhoed, gouden glitterrand, kort vuurwerk bij de eerste keer openen */
 [data-season=nieuwjaar] .logo .hoed{display:block;position:absolute;left:-13px;top:-19px;width:44px;height:35px;transform:rotate(-22deg);transform-origin:55% 90%;overflow:visible}
 [data-season=nieuwjaar] .logo.wiebel .hoed{animation:wiebel .7s ease-out}
 .fonkel{transform-box:fill-box;transform-origin:center;animation:fonkel 3.6s ease-in-out infinite;animation-delay:calc(var(--i)*-1.2s)}
@@ -387,17 +374,11 @@ input:focus{outline:none;border-color:var(--gold)}
 .nieuwjaar p b{display:block;font-size:2em;color:var(--goud);animation:nj-pop .5s .4s cubic-bezier(.2,1.3,.4,1) backwards}
 @keyframes nj-pop{from{opacity:0;transform:scale(.6)}}
 @media(max-width:400px){#hoed{left:calc(var(--l)*.85);top:calc(var(--t)*.86);width:calc(var(--b)*.86);height:calc(var(--h)*.86)}[data-season=nieuwjaar] .logo .hoed{left:-12px;top:-17px;width:39px;height:31px}}
-@media(prefers-reduced-motion:reduce){.lamp *,#hoed,.logo .hoed,.fonkel,.nieuwjaar p *{animation:none!important}}
-/* Versiering op de kaarten in plaats van de slinger */
-[data-season][data-versiering=kaart] header{padding-bottom:20px}
+@media(prefers-reduced-motion:reduce){#hoed,.logo .hoed,.fonkel,.nieuwjaar p *{animation:none!important}}
+/* Rand op het bovenste blok (src/rand.js) */
 [data-season] .daybar,[data-season] .lb.wide{position:relative;overflow:visible}
 .rand{position:absolute;left:-1px;top:-21px;width:calc(100% + 2px);height:56px;pointer-events:none;overflow:visible;z-index:1}
-.rand .gloed,.rand .draad,.fig .gloed,.fig .draad{display:none}
-.fig{position:absolute;z-index:1;top:1px;left:calc(var(--art) - 9px);width:32px;height:32px;border-radius:50%;background:var(--card);border:1px solid var(--edge);display:grid;place-items:center;pointer-events:none;--art:128px}
-.fig svg{width:25px;height:25px;overflow:visible}
-.editing .fig{display:none}
-@media(max-width:400px){.fig{--art:120px}}
-@media(max-width:380px){.fig{--art:104px}}
+.rand .gloed,.rand .draad{display:none}
 </style>
 </head>
 <body>
@@ -415,7 +396,6 @@ input:focus{outline:none;border-color:var(--gold)}
     <button class="edit" id="who" type="button" hidden></button>
   </header>
 
-  <div id="lampjes" hidden></div>
   <div class="updbar" id="updbar" hidden></div>
   <div class="daybar" id="daybar" hidden></div>
   <main class="list" id="grid" aria-label="Spellen"></main>
