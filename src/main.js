@@ -28,6 +28,7 @@ import { getReminders, setReminders, ensurePermission, reschedule } from './remi
 import { esc, nf } from './util.js';
 import { bigChart } from './chart.js';
 import { confetti, reduceMotion } from './fx.js';
+import { isKerst, wens, lampjes, startSneeuw } from './kerst.js';
 import { makeBackup } from './backup.js';
 import { checkForUpdate, openDownload, versionLabel } from './update.js';
 const ICON_CHECK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
@@ -210,14 +211,23 @@ const dayScores = () => {
   return { list, done };
 };
 const dayLabel = () => {
-  if (isToday()) return '';
+  if (isToday()) return wens();
   if (shownDay === dayStr(new Date(Date.now() - 86400000))) return 'Gisteren';
   return new Date(shownDay + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
 };
 const dayNav = () => `<div class="dnav"><button type="button" data-day="-1" aria-label="Vorige dag">‹</button><span>${esc(dayLabel())}</span><button type="button" data-day="1" aria-label="Volgende dag"${isToday() ? ' disabled' : ''}>›</button></div>`;
+// Kerst: laagje sneeuw op het bovenste blok, en per spel een lampje dat aangaat als je het gespeeld hebt
+const SNEEUWKAP = isKerst() ? '<svg class="kap" viewBox="0 0 356 20" preserveAspectRatio="none" aria-hidden="true"><path class="k2" transform="translate(0 1.6)" d="M4 13C0 9 4 5 13 4 36 0 60 2 86 4s48-4 78-3 46 4 78 2 52-2 74 0 24 1 31 3 9 4 5 7c-3 3-9 1-14 0s-12 4-20 4-12-4-22-4-14 6-24 6-14-5-28-5-18 3-30 3-16-4-28-4-14 6-26 6-14-5-28-5-16 3-28 3-14-4-26-4-10 5-19 5-10-5-19-5-7 3-12 2-8-2-13-2-7 2-11 0Z"/><path class="k1" d="M4 13C0 9 4 5 13 4 36 0 60 2 86 4s48-4 78-3 46 4 78 2 52-2 74 0 24 1 31 3 9 4 5 7c-3 3-9 1-14 0s-12 4-20 4-12-4-22-4-14 6-24 6-14-5-28-5-18 3-30 3-16-4-28-4-14 6-26 6-14-5-28-5-16 3-28 3-14-4-26-4-10 5-19 5-10-5-19-5-7 3-12 2-8-2-13-2-7 2-11 0Z"/></svg>' : '';
+const renderLampjes = () => {
+  const p = getProfile(), day = board.hidden ? shownDay : dayStr(), rows = board.hidden ? shownRows() : todayRows();
+  const toen = activeOn(day); // eerdere dag: alleen de spellen die toen in de lijst stonden
+  lampjes(games.filter((g) => day === dayStr() || !maxFor(g) || toen.includes(gameKey(g))).map((g) => { const key = gameKey(g); return { key, aan: !p || rows.some((r) => r.player === p.name && r.game === key && r.score !== null && r.score !== undefined) }; }), day);
+};
+window.addEventListener('resize', () => renderLampjes());
 const renderDayBar = () => {
   const bar = $('daybar');
   const p = getProfile();
+  renderLampjes();
   if (!p || editing || !board.hidden) { bar.hidden = true; return; }
   const { list, done } = dayScores();
   const top = list.length > 1 ? list[0].score : null;
@@ -227,7 +237,7 @@ const renderDayBar = () => {
   // dagscore is altijd zichtbaar (geen spoilerregel); alleen scores per spel worden verborgen
   const open = true;
   bar.classList.toggle('final', done && open);
-  bar.innerHTML = dayNav() + (list.length
+  bar.innerHTML = SNEEUWKAP + dayNav() + (list.length
     ? '<div class="dp">' + list.map((x) => {
         const mine = x.name === p.name;
         if (!open && !mine) return `<div class="dpl"><b>${esc(x.name)}</b><i>${HIDDEN}</i></div>`;
@@ -622,7 +632,7 @@ const showBoard = async () => {
   const row = (r, i, val, hide, brk) => `<li class="${r.player === p.name ? 'me' : ''}${r.day === today ? ' today' : ''}" data-day="${esc(fmtDay(r.day))}"${brk ? ` data-brk="${esc(r.player + '|' + r.day)}"` : ''}${r.day === today ? ' title="Vandaag gehaald"' : ''}><span class="rk">${i + 1}</span><span class="pn">${esc(r.player)}</span><span class="sc">${hide ? HIDDEN : val}</span></li>`;
   const spoil = (r, k) => !!k && r.day === today && r.player !== p.name && !iPlayed(k); // dagscore nooit verbergen
   // brede tegel bovenaan: hoogste dagscores ooit
-  const dayTile = `<div class="lb wide"><h3><span class="gt">Dagscore</span><span class="gd"></span></h3>` + (dayTop.length
+  const dayTile = `<div class="lb wide">${SNEEUWKAP}<h3><span class="gt">Dagscore</span><span class="gd"></span></h3>` + (dayTop.length
     ? '<ol>' + dayTop.map((r, i) => row(r, i, nf(r.day_score), spoil(r, null), true)).join('') + '</ol>'
     : '<p class="none">Nog geen dagscores</p>') + '</div>';
   // zelfde volgorde als de Spellen-tab
@@ -1140,6 +1150,7 @@ const showUpdate = async () => {
 };
 $('appVersion').textContent = 'Quickplay ' + versionLabel();
 
+startSneeuw();
 updateBell();
 refreshGameMax();
 refreshHome();

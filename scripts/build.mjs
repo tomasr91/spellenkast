@@ -1,7 +1,7 @@
 // Bundelt de app. Gebruik: node scripts/build.mjs [--demo]
 // APP_BUILD (buildnummer van GitHub Actions) wordt in de app gezet voor versie en updatemelding.
 import { build } from 'esbuild';
-import { mkdirSync, copyFileSync, readdirSync } from 'node:fs';
+import { mkdirSync, copyFileSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const demo = process.argv.includes('--demo');
 const out = demo ? 'preview' : 'www';
@@ -17,7 +17,10 @@ await build({
 });
 
 if (demo) {
-  copyFileSync('www/index.html', 'preview/index.html');
+  // omschrijving voor de voorbeeldpagina (niet in de app zelf)
+  const about = 'Voorbeeld van Quickplay, een app die korte dagelijkse webspelletjes verzamelt en scores van twee spelers bijhoudt: spellenlijst met dagscore, top 5 per spel en onderlinge stand. Met voorbeeldgegevens. In december met kerstthema: sneeuw, lampjes en een kerstmuts op het logo.';
+  const html = readFileSync('www/index.html', 'utf8').replace('</title>', `</title>\n<meta name="claude:search" content="${about}">`);
+  writeFileSync('preview/index.html', html);
   mkdirSync('preview/fonts', { recursive: true });
   for (const f of readdirSync('www/fonts')) copyFileSync(`www/fonts/${f}`, `preview/fonts/${f}`);
 }
