@@ -28,7 +28,7 @@ import { getReminders, setReminders, ensurePermission, reschedule } from './remi
 import { esc, nf } from './util.js';
 import { bigChart } from './chart.js';
 import { confetti, reduceMotion } from './fx.js';
-import { isKerst, wens, lampjes, startSneeuw } from './kerst.js';
+import { wens, lampjes, startSeizoen } from './seizoen.js';
 import { makeBackup } from './backup.js';
 import { checkForUpdate, openDownload, versionLabel } from './update.js';
 const ICON_CHECK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
@@ -216,8 +216,8 @@ const dayLabel = () => {
   return new Date(shownDay + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
 };
 const dayNav = () => `<div class="dnav"><button type="button" data-day="-1" aria-label="Vorige dag">‹</button><span>${esc(dayLabel())}</span><button type="button" data-day="1" aria-label="Volgende dag"${isToday() ? ' disabled' : ''}>›</button></div>`;
-// Kerst: laagje sneeuw op het bovenste blok, en per spel een lampje dat aangaat als je het gespeeld hebt
-const SNEEUWKAP = isKerst() ? '<svg class="kap" viewBox="0 0 356 20" preserveAspectRatio="none" aria-hidden="true"><path class="k2" transform="translate(0 1.6)" d="M4 13C0 9 4 5 13 4 36 0 60 2 86 4s48-4 78-3 46 4 78 2 52-2 74 0 24 1 31 3 9 4 5 7c-3 3-9 1-14 0s-12 4-20 4-12-4-22-4-14 6-24 6-14-5-28-5-18 3-30 3-16-4-28-4-14 6-26 6-14-5-28-5-16 3-28 3-14-4-26-4-10 5-19 5-10-5-19-5-7 3-12 2-8-2-13-2-7 2-11 0Z"/><path class="k1" d="M4 13C0 9 4 5 13 4 36 0 60 2 86 4s48-4 78-3 46 4 78 2 52-2 74 0 24 1 31 3 9 4 5 7c-3 3-9 1-14 0s-12 4-20 4-12-4-22-4-14 6-24 6-14-5-28-5-18 3-30 3-16-4-28-4-14 6-26 6-14-5-28-5-16 3-28 3-14-4-26-4-10 5-19 5-10-5-19-5-7 3-12 2-8-2-13-2-7 2-11 0Z"/></svg>' : '';
+// Feestdagen: laagje sneeuw op het bovenste blok, en per spel een lampje (kerst) of glas (nieuwjaar)
+const SNEEUWKAP = '<svg class="kap" viewBox="0 0 356 20" preserveAspectRatio="none" aria-hidden="true"><path class="k2" transform="translate(0 1.6)" d="M4 13C0 9 4 5 13 4 36 0 60 2 86 4s48-4 78-3 46 4 78 2 52-2 74 0 24 1 31 3 9 4 5 7c-3 3-9 1-14 0s-12 4-20 4-12-4-22-4-14 6-24 6-14-5-28-5-18 3-30 3-16-4-28-4-14 6-26 6-14-5-28-5-16 3-28 3-14-4-26-4-10 5-19 5-10-5-19-5-7 3-12 2-8-2-13-2-7 2-11 0Z"/><path class="k1" d="M4 13C0 9 4 5 13 4 36 0 60 2 86 4s48-4 78-3 46 4 78 2 52-2 74 0 24 1 31 3 9 4 5 7c-3 3-9 1-14 0s-12 4-20 4-12-4-22-4-14 6-24 6-14-5-28-5-18 3-30 3-16-4-28-4-14 6-26 6-14-5-28-5-16 3-28 3-14-4-26-4-10 5-19 5-10-5-19-5-7 3-12 2-8-2-13-2-7 2-11 0Z"/></svg>'; // alleen zichtbaar met kerst (css)
 const renderLampjes = () => {
   const p = getProfile(), day = board.hidden ? shownDay : dayStr(), rows = board.hidden ? shownRows() : todayRows();
   const toen = activeOn(day); // eerdere dag: alleen de spellen die toen in de lijst stonden
@@ -1150,7 +1150,7 @@ const showUpdate = async () => {
 };
 $('appVersion').textContent = 'Quickplay ' + versionLabel();
 
-startSneeuw();
+startSeizoen(() => renderDayBar());
 updateBell();
 refreshGameMax();
 refreshHome();
